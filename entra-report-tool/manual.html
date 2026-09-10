@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entra ID情報収集ツール 操作説明書</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI","Yu Gothic UI",Meiryo,sans-serif; background: #f5f7fa; color: #2b3440; line-height: 1.8; }
+.page-header { background: #0f4c81; color: #ffffff; padding: 26px 32px; }
+.page-header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+.page-header .sub { font-size: 0.95rem; opacity: 0.9; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+.card { background: #ffffff; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,76,129,0.10); padding: 24px 28px; margin-top: 24px; }
+.card h2 { color: #0f4c81; font-size: 1.25rem; border-left: 6px solid #0f4c81; padding-left: 12px; margin-bottom: 16px; }
+.card h3 { color: #0f4c81; font-size: 1.05rem; margin: 20px 0 8px; }
+.card p { margin-bottom: 10px; }
+ul, ol { margin: 6px 0 12px 24px; }
+li { margin-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin: 8px 0 16px; }
+th, td { border: 1px solid #d5dde5; padding: 8px 10px; text-align: left; vertical-align: top; }
+thead th { background: #0f4c81; color: #ffffff; font-weight: 600; }
+tbody tr:nth-child(even) { background: #eef2f7; }
+code { background: #e8eef5; color: #0f4c81; padding: 1px 6px; border-radius: 4px; font-family: Consolas, "Courier New", monospace; font-size: 0.9em; }
+pre { background: #1e2a38; color: #e8edf3; border-radius: 8px; padding: 14px 18px; overflow-x: auto; font-family: Consolas, "Courier New", monospace; font-size: 0.85rem; line-height: 1.6; margin: 8px 0 16px; }
+pre code { background: none; color: inherit; padding: 0; }
+.note { background: #fff8e1; border-left: 5px solid #f9a825; border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 0.92rem; }
+.info { background: #e3ebf3; border-left: 5px solid #0f4c81; border-radius: 6px; padding: 10px 14px; margin: 10px 0; font-size: 0.92rem; }
+a { color: #0f4c81; }
+.toc ol { margin-left: 28px; }
+/* ---- 全体構成図 ---- */
+.arch { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 16px 0; }
+.arch-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; width: 100%; }
+.arch-box { border: 2px solid #0f4c81; border-radius: 8px; padding: 10px 16px; background: #ffffff; text-align: center; min-width: 220px; }
+.arch-box .t { font-weight: 700; color: #0f4c81; }
+.arch-box .d { font-size: 0.82rem; color: #5a6673; }
+.arch-box.accent { background: #0f4c81; }
+.arch-box.accent .t, .arch-box.accent .d { color: #ffffff; }
+.arch-box.out { border-style: dashed; border-color: #78909c; }
+.arch-arrow { color: #0f4c81; font-size: 1.2rem; line-height: 1; }
+/* ---- GUIモック ---- */
+.mock-window { max-width: 720px; margin: 16px auto; border: 1px solid #9fb2c4; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,76,129,0.18); background: #ffffff; font-size: 0.85rem; }
+.mock-titlebar { background: #e8eef5; padding: 6px 12px; display: flex; justify-content: space-between; color: #2b3440; border-bottom: 1px solid #d5dde5; }
+.mock-titlebar .btns { letter-spacing: 4px; color: #78909c; }
+.mock-header { background: #0f4c81; color: #ffffff; padding: 10px 16px; }
+.mock-header .app { font-weight: 700; font-size: 1.0rem; }
+.mock-header .desc { font-size: 0.78rem; opacity: 0.9; }
+.mock-body { background: #f5f7fa; padding: 12px; }
+.mock-desc { font-size: 0.8rem; color: #5a6673; margin-bottom: 10px; }
+.mock-group { border: 1px solid #b9c6d2; border-radius: 6px; padding: 12px; margin-bottom: 10px; position: relative; background: #f5f7fa; }
+.mock-group .legend { position: absolute; top: -10px; left: 10px; background: #f5f7fa; padding: 0 6px; font-size: 0.78rem; color: #5a6673; }
+.mock-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.mock-label { min-width: 160px; }
+.mock-num { border: 1px solid #9fb2c4; background: #ffffff; padding: 2px 8px; border-radius: 4px; min-width: 56px; text-align: right; }
+.mock-text { border: 1px solid #9fb2c4; background: #ffffff; padding: 2px 8px; border-radius: 4px; flex: 1; min-width: 200px; color: #5a6673; }
+.mock-btn { border: 1px solid #0f4c81; background: #0f4c81; color: #ffffff; padding: 4px 14px; border-radius: 4px; display: inline-block; }
+.mock-btn.sub { background: #ffffff; color: #0f4c81; }
+.mock-btn.disabled { background: #e8eef5; border-color: #b9c6d2; color: #9fb2c4; }
+.mock-check { display: inline-flex; align-items: center; gap: 6px; }
+.mock-checkbox { width: 14px; height: 14px; border: 1px solid #9fb2c4; background: #ffffff; display: inline-block; border-radius: 2px; }
+.mock-progress { flex: 1; height: 18px; border: 1px solid #9fb2c4; border-radius: 4px; background: #ffffff; overflow: hidden; min-width: 200px; }
+.mock-progress .fill { width: 40%; height: 100%; background: repeating-linear-gradient(45deg, #4a7fb0, #4a7fb0 8px, #6d9cc4 8px, #6d9cc4 16px); }
+.mock-log { border: 1px solid #9fb2c4; background: #ffffff; border-radius: 4px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 0.75rem; color: #2b3440; height: 96px; overflow: hidden; }
+.mock-status { background: #e8eef5; border-top: 1px solid #d5dde5; padding: 4px 12px; font-size: 0.78rem; color: #2b3440; }
+.step-badge { display: inline-block; background: #0f4c81; color: #ffffff; border-radius: 999px; min-width: 22px; height: 22px; line-height: 22px; text-align: center; font-size: 0.8rem; margin-right: 6px; }
+.page-footer { text-align: center; font-size: 0.8rem; color: #78909c; padding: 20px 0 30px; }
+@media (max-width: 640px) { .card { padding: 16px; } .mock-label { min-width: 120px; } }
+</style>
+</head>
+<body>
+<header class="page-header">
+  <h1>Entra ID情報収集ツール 操作説明書</h1>
+  <p class="sub">EntraReportTool.ps1 ｜ Microsoft Graph による Entra ID 構成情報の収集レポートツール(管理者向け)</p>
+</header>
+<main>
+
+<section class="card toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#sec1">概要</a></li>
+    <li><a href="#sec2">動作環境</a></li>
+    <li><a href="#sec3">セットアップ</a></li>
+    <li><a href="#sec4">操作手順</a></li>
+    <li><a href="#sec5">出力仕様</a></li>
+    <li><a href="#sec6">よくあるエラーと対処</a></li>
+    <li><a href="#sec7">付録(パラメータ一覧・コマンドライン実行)</a></li>
+  </ol>
+</section>
+
+<section class="card" id="sec1">
+  <h2>1. 概要</h2>
+  <p>本ツールは、Microsoft Graph に接続して Entra ID テナントの構成情報13カテゴリを収集し、テキスト(.txt)と Word(.docx)の2形式でレポート化する、テナント管理者向けのPowerShellツールです。引数なしで起動するとGUIが表示され、画面から実行できます(コマンドラインからの直接実行にも対応。<a href="#sec7">7. 付録</a>参照)。</p>
+  <ul>
+    <li><b>読み取り専用</b> — 収集はすべて読み取りAPIのみで、テナント設定の変更は一切行いません。グローバル閲覧者(Global Reader)以上のディレクトリロールでの実行を想定しています。</li>
+    <li><b>失敗しても止まらない</b> — 各カテゴリは独立しており、一部が取得できなくても「取得不可(理由)」としてレポートに記録し、残りの収集を継続します。</li>
+    <li><b>デモモード</b> — Microsoft Graph に接続せず、組み込みの架空データ(Contoso系のサンプル)でレポートを作成できます。導入直後の動作確認や、出力レイアウトの事前確認に使います。</li>
+  </ul>
+
+  <h3>収集する13カテゴリ</h3>
+  <table>
+    <thead><tr><th style="width:34%">カテゴリ</th><th>主な内容</th></tr></thead>
+    <tbody>
+      <tr><td>1. 組織情報</td><td>テナント表示名・テナントID・作成日時・国/地域コード・ディレクトリ同期の有無</td></tr>
+      <tr><td>2. ドメイン一覧</td><td>登録ドメインと既定/検証済み/認証タイプ</td></tr>
+      <tr><td>3. ユーザー概況(+3-2. 直近作成ユーザー)</td><td>総数・有効/無効・ゲスト数、直近作成ユーザー上位10件</td></tr>
+      <tr><td>4. グループ概況</td><td>総数・セキュリティ/Microsoft 365 グループ・動的メンバーシップ数</td></tr>
+      <tr><td>5. ライセンス状況</td><td>SKUごとの購入数・割当済み・残数</td></tr>
+      <tr><td>6. ディレクトリロールと割当メンバー</td><td>有効化済みロールとメンバー数・主なメンバー(特権ロールの棚卸しに活用可)</td></tr>
+      <tr><td>7. アプリ/サービスプリンシパル(+7-2. 直近作成アプリ)</td><td>アプリ登録数・サービスプリンシパル数、直近作成アプリ上位10件</td></tr>
+      <tr><td>8. デバイス概況</td><td>登録デバイス総数とOS別内訳(取得上限の範囲で集計)</td></tr>
+      <tr><td>9. 条件付きアクセスポリシー</td><td>ポリシー名・状態(有効/無効/レポート専用)・作成日時</td></tr>
+      <tr><td>10. ネームドロケーション</td><td>IPロケーション/国・地域ロケーションと信頼済み設定</td></tr>
+      <tr><td>11. セキュリティの既定値</td><td>Security Defaults の有効/無効</td></tr>
+      <tr><td>12. ディレクトリ監査ログ</td><td>直近の監査イベント(日時・アクティビティ・実行者・結果)</td></tr>
+      <tr><td>13. サインインログ</td><td>直近のサインイン(日時・ユーザー・アプリ・結果)。取得には Entra ID P1 以上が必要</td></tr>
+    </tbody>
+  </table>
+  <p class="info">3-2 と 7-2 のサブセクションを含め、進捗ログ上は全15セクションとして表示されます。</p>
+
+  <h3>全体構成</h3>
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box accent"><div class="t">GUI(メイン画面)</div><div class="d">設定入力・進捗表示・完了通知</div></div>
+    </div>
+    <div class="arch-arrow">▼ 実行ボタンで別プロセス起動(画面は固まらない)</div>
+    <div class="arch-row">
+      <div class="arch-box"><div class="t">収集エンジン</div><div class="d">Microsoft Graph で13カテゴリを収集(デモモード時は接続なし)</div></div>
+    </div>
+    <div class="arch-arrow">▼ 進捗はログファイル経由でGUIへ、成果物はフォルダへ</div>
+    <div class="arch-row">
+      <div class="arch-box out"><div class="t">テキスト+Wordレポート</div><div class="d">Entra情報レポート_….txt / .docx</div></div>
+    </div>
+  </div>
+  <p class="info">GUIと収集エンジンは <code>EntraReportTool.ps1</code> 1ファイルに収められています。配布・配置はこの1ファイル(+本説明書)だけで完結します。</p>
+</section>
+
+<section class="card" id="sec2">
+  <h2>2. 動作環境</h2>
+  <table>
+    <thead><tr><th style="width:26%">項目</th><th>要件</th></tr></thead>
+    <tbody>
+      <tr><td>OS</td><td>Windows 10 / Windows 11</td></tr>
+      <tr><td>PowerShell</td><td>Windows PowerShell 5.1(OS標準搭載)または PowerShell 7 のどちらでも動作</td></tr>
+      <tr><td>必要ロール</td><td>Entra ID の「グローバル閲覧者(Global Reader)」以上のディレクトリロール。収集は読み取りのみのため、グローバル管理者などの書き込み権限は不要。参考: <a href="https://learn.microsoft.com/ja-jp/entra/identity/role-based-access-control/permissions-reference" target="_blank" rel="noopener">Entra ID 組み込みロールのアクセス許可 (Microsoft Learn)</a></td></tr>
+      <tr><td>アクセス許可(スコープ)</td><td>初回接続時に委任アクセス許可 <code>Directory.Read.All</code> / <code>Policy.Read.All</code> / <code>AuditLog.Read.All</code> / <code>Organization.Read.All</code> への同意が必要。テナントのユーザー同意設定によっては管理者の同意が必要(<a href="#sec3">3章</a>参照)</td></tr>
+      <tr><td>必要モジュール</td><td>Microsoft Graph PowerShell サブモジュール7本(メタモジュール全体は不要)。不足時は画面のチェックボックス「不足モジュールを自動導入する」で自動導入可能<br>
+        <code>Microsoft.Graph.Authentication</code> / <code>Microsoft.Graph.Users</code> / <code>Microsoft.Graph.Groups</code> / <code>Microsoft.Graph.Applications</code> / <code>Microsoft.Graph.Identity.DirectoryManagement</code> / <code>Microsoft.Graph.Identity.SignIns</code> / <code>Microsoft.Graph.Reports</code></td></tr>
+      <tr><td>サインインログの取得</td><td>「13. サインインログ」の取得には Entra ID P1 以上のライセンスがテナントに必要。P1 が無い場合、このセクションのみ「取得不可」となり他は収集される</td></tr>
+      <tr><td>Microsoft Word(任意)</td><td>.docx 出力に使用。未インストールの場合はテキストレポートのみ作成(エラーにはならない)</td></tr>
+      <tr><td>ネットワーク</td><td>本番実行時のみインターネット接続が必要(デモモードは不要)</td></tr>
+    </tbody>
+  </table>
+  <p>参考: <a href="https://learn.microsoft.com/ja-jp/powershell/microsoftgraph/installation" target="_blank" rel="noopener">Microsoft Graph PowerShell SDK のインストール (Microsoft Learn)</a></p>
+</section>
+
+<section class="card" id="sec3">
+  <h2>3. セットアップ</h2>
+
+  <h3>3-1. ファイルの配置と起動</h3>
+  <ol>
+    <li><span class="step-badge">1</span><b>ファイルの配置</b> — <code>EntraReportTool.ps1</code> を任意のフォルダー(例: <code>C:\Tools\entra-report-tool</code>)へ配置します。出力先を指定しない場合、レポートはこのフォルダーへ出力されます。</li>
+    <li><span class="step-badge">2</span><b>ブロック解除(必要時)</b> — ZIP等で受け取った場合、ファイルのプロパティに「ブロックの解除」が表示されることがあります。表示されている場合はチェックして適用してください。</li>
+    <li><span class="step-badge">3</span><b>起動</b> — スクリプトの実行を許可していない標準設定のPCでも、次のコマンドで実行ポリシーを「このプロセスに限って」一時的に回避して起動できます(恒久的な設定変更は行いません)。</li>
+  </ol>
+<pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Tools\entra-report-tool\EntraReportTool.ps1"</code></pre>
+  <p class="note"><b>実行ポリシーの扱い:</b> 本ツールはシステムの実行ポリシー設定を変更しません。上記の <code>-ExecutionPolicy Bypass</code> は起動したプロセス内でのみ有効です(GUIから収集エンジンを起動する内部処理も同じ方式)。参考: <a href="https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noopener">about_Execution_Policies (Microsoft Learn)</a></p>
+  <p>毎回コマンドを打たずに起動したい場合は、上記コマンドを1行書いたショートカットまたは <code>.bat</code> ファイルを作成しておくと便利です。</p>
+<pre><code>@echo off
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0EntraReportTool.ps1"</code></pre>
+
+  <h3>3-2. モジュールの導入</h3>
+  <p>本番実行には <a href="#sec2">2章</a>の Microsoft Graph サブモジュール7本が必要です。導入方法は2通りあります。</p>
+  <ul>
+    <li><b>自動導入(推奨)</b> — 画面の「不足モジュールを自動導入する」にチェックを入れて実行すると、不足分のみ <code>Install-Module -Scope CurrentUser</code> で導入されます。CurrentUser スコープのため管理者権限は不要です。</li>
+    <li><b>手動導入</b> — PowerShellから次を実行します(不足分のみでよい。不足しているモジュール名は、チェックなしで実行した際の進捗ログにも表示されます)。</li>
+  </ul>
+<pre><code>Install-Module -Name Microsoft.Graph.Authentication -Scope CurrentUser
+Install-Module -Name Microsoft.Graph.Users -Scope CurrentUser
+Install-Module -Name Microsoft.Graph.Groups -Scope CurrentUser
+Install-Module -Name Microsoft.Graph.Applications -Scope CurrentUser
+Install-Module -Name Microsoft.Graph.Identity.DirectoryManagement -Scope CurrentUser
+Install-Module -Name Microsoft.Graph.Identity.SignIns -Scope CurrentUser
+Install-Module -Name Microsoft.Graph.Reports -Scope CurrentUser</code></pre>
+
+  <h3>3-3. 初回のスコープ同意</h3>
+  <p>初回の本番実行では、ブラウザーのサインイン後にアクセス許可(<code>Directory.Read.All</code> / <code>Policy.Read.All</code> / <code>AuditLog.Read.All</code> / <code>Organization.Read.All</code>)への同意画面が表示されます。同意先のアプリは Graph PowerShell の共通アプリ「Microsoft Graph Command Line Tools」です。</p>
+  <p class="note">テナントでユーザーによるアプリ同意が制限されている場合、この同意には管理者の同意が必要になります。同意画面から先に進めない場合は、テナントの同意ポリシーを管理する担当者に「Microsoft Graph Command Line Tools への上記読み取りスコープの同意」を依頼してください。同意は初回のみで、2回目以降のサインインでは表示されません。</p>
+
+  <h3>3-4. デモモードでの事前動作確認(推奨)</h3>
+  <p>本番接続の前に、接続なしで一連の動作とレポートの体裁を確認できます。</p>
+  <ol>
+    <li><span class="step-badge">1</span>ツールを起動し、「デモモード(接続せずサンプルデータで出力)」にチェックを入れます。</li>
+    <li><span class="step-badge">2</span>[収集を実行]を押します。サインイン案内は表示されず、すぐに収集(サンプルデータの組み立て)が始まります。</li>
+    <li><span class="step-badge">3</span>「状態: 完了」になったら[出力フォルダを開く]から <code>Entra情報レポート_….txt</code> / <code>.docx</code> を開き、レイアウトを確認します。デモデータは架空のテナント(Contoso系)で、実在の組織・個人とは無関係です。</li>
+  </ol>
+  <p>同梱の <code>sample-entra-report.txt</code> / <code>sample-entra-report.docx</code> は、このデモモードで実際に生成した出力見本です。</p>
+</section>
+
+<section class="card" id="sec4">
+  <h2>4. 操作手順</h2>
+
+  <h3>4-1. 画面構成</h3>
+  <p>起動すると次の画面が表示されます(下図はレイアウトの模式図)。単一画面で、上から「設定」「実行ボタンとプログレスバー」「進捗ログ」「完了後ボタン」の順に並びます。最下部のステータスバーに現在の状態(待機中/実行中/完了/エラー)が常に表示されます。</p>
+
+  <div class="mock-window">
+    <div class="mock-titlebar"><span>Entra ID情報収集ツール</span><span class="btns">― ✕</span></div>
+    <div class="mock-header">
+      <div class="app">Entra ID情報収集ツール</div>
+      <div class="desc">グローバル閲覧者(Global Reader)以上のロールで実行してください</div>
+    </div>
+    <div class="mock-body">
+      <div class="mock-desc">Microsoft Graph に接続し、組織情報・ユーザー・ライセンス・条件付きアクセスなど13カテゴリを収集して、テキストとWordのレポートを出力します。</div>
+      <div class="mock-group">
+        <span class="legend">設定</span>
+        <div class="mock-line">
+          <span class="mock-label">取得上限(件):</span><span class="mock-num">200 ▲▼</span>
+        </div>
+        <div class="mock-line">
+          <span class="mock-label">出力先フォルダ:</span><span class="mock-text">(ツールと同じフォルダ)</span><span class="mock-btn sub">参照...</span>
+        </div>
+        <div class="mock-line">
+          <span class="mock-check"><span class="mock-checkbox"></span>デモモード(接続せずサンプルデータで出力)</span>
+          <span class="mock-check"><span class="mock-checkbox"></span>不足モジュールを自動導入する</span>
+        </div>
+      </div>
+      <div class="mock-line">
+        <span class="mock-btn">収集を実行</span>
+        <div class="mock-progress"><div class="fill"></div></div>
+      </div>
+      <div style="font-size:0.78rem; margin:6px 0 4px;">進捗ログ:</div>
+      <div class="mock-log">[10:15:02] Entra ID 情報収集を開始します<br>[10:15:02] 必要モジュールを確認しています...<br>[10:15:05] Microsoft Graph へ接続します(ブラウザーにサインイン画面が表示されます)...<br>[10:15:21] 接続完了: admin@contoso-demo.co.jp / テナント ID: …<br>[10:15:21] [ 1/15] 組織情報<br>…</div>
+      <div class="mock-line" style="margin-top:8px;"><span class="mock-btn disabled">出力フォルダを開く</span><span style="font-size:0.75rem;color:#78909c;">(完了後に有効化)</span></div>
+    </div>
+    <div class="mock-status">状態: 実行中(Entra ID情報収集)</div>
+  </div>
+
+  <h3>4-2. 収集の実行(本番)</h3>
+  <ol>
+    <li><span class="step-badge">1</span>グローバル閲覧者(Global Reader)以上のロールを持つアカウントでサインインできる状態で、ツールを起動します。</li>
+    <li><span class="step-badge">2</span>必要に応じて設定を変更します。
+      <ul>
+        <li><b>取得上限(件)</b>: 1〜999(既定 200)。監査ログ・サインインログ・デバイスなど一覧系セクションの取得上限。大きくするほど収集時間が延びます。</li>
+        <li><b>出力先フォルダ</b>: レポートの保存先(既定はツールと同じフォルダ)。[参照...]でフォルダ選択ダイアログが開きます。存在しないフォルダを入力した場合は実行時に自動作成されます。</li>
+        <li><b>デモモード</b>: 本番実行ではチェックを外します。</li>
+        <li><b>不足モジュールを自動導入する</b>: 初回実行時や、モジュール不足でエラーになった場合にチェックします。</li>
+      </ul>
+    </li>
+    <li><span class="step-badge">3</span>[収集を実行]を押します。
+      <ul>
+        <li>実行前に「ブラウザーにサインイン画面が表示される」旨の案内ダイアログが表示されます(デモモード時は表示されません)。[OK]を押すとブラウザーが開くので、対象テナントのアカウントでサインインし、初回はアクセス許可に同意してください。</li>
+        <li>サインイン完了後、進捗ログに15セクションの収集状況が1行ずつ表示されます。実行中はプログレスバーが動作し、実行ボタンは無効になります。</li>
+      </ul>
+    </li>
+    <li><span class="step-badge">4</span>ステータスバーが「状態: 完了」になったら[出力フォルダを開く]が有効になります。押すとエクスプローラーで出力先フォルダが開き、<code>Entra情報レポート_….txt</code> と <code>Entra情報レポート_….docx</code> を確認できます(Word未インストール時は .txt のみ)。</li>
+  </ol>
+  <p class="info">一部セクションが「取得不可」でも、収集自体が最後まで到達すればレポートは作成され「状態: 完了」となります。取得不可の理由は各セクションの「状態:」欄に記録されます。</p>
+
+  <h3>4-3. 実行中の中断・終了</h3>
+  <ul>
+    <li>処理の実行中にウィンドウを閉じようとすると、「処理が実行中です。実行中の処理を中止してツールを終了しますか?」という確認ダイアログが表示されます。[はい]で実行中の処理を中止して終了、[いいえ]で実行を継続します。</li>
+    <li>エラーで終了した場合はステータスバーが「状態: エラー」になり、進捗ログに終了コードと直前のメッセージが残ります。対処は<a href="#sec6">6章</a>を参照してください。</li>
+  </ul>
+</section>
+
+<section class="card" id="sec5">
+  <h2>5. 出力仕様</h2>
+  <table>
+    <thead><tr><th style="width:34%">ファイル名規則</th><th style="width:18%">形式</th><th>文字コード・備考</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>Entra情報レポート_yyyyMMdd_HHmmss.txt</code></td>
+        <td>テキスト(桁揃え表)</td>
+        <td>UTF-8(BOM付き)。全角/半角の表示幅を考慮した桁揃えで、メモ帳やエディタでそのまま読める。全セクションの全行を収録</td>
+      </tr>
+      <tr>
+        <td><code>Entra情報レポート_yyyyMMdd_HHmmss.docx</code></td>
+        <td>Word文書</td>
+        <td>表紙+見出し+表(ヘッダー濃紺・白文字)。表は各セクション上位50行まで掲載し、超過分はテキストレポート側で確認(表の下に注記が入る)。Word未インストール時は作成されない</td>
+      </tr>
+      <tr>
+        <td><code>%TEMP%\EntraReportTool_&lt;タイムスタンプ&gt;.log</code></td>
+        <td>テキスト(一時ファイル)</td>
+        <td>GUIの進捗表示用の一時ファイル。処理完了後に自動削除される。コマンドライン実行時は <code>-LogFile</code> で任意のパスを指定可能(その場合は削除されない)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>レポートの構成</h3>
+  <ul>
+    <li><b>ヘッダー(txt)/表紙(docx)</b> — 実行日時・テナント表示名・実行モード(本番/デモ)・取得上限件数。</li>
+    <li><b>本文</b> — <a href="#sec1">1章</a>の13カテゴリ(サブセクション込みで15セクション)。各セクションに「状態:(取得成功/取得不可+理由)」と、必要に応じて「補足:」の注記が付きます。</li>
+    <li><b>末尾サマリー(txt)</b> — 「収集結果: 成功 n セクション / 取得不可 n セクション」。</li>
+  </ul>
+  <ul>
+    <li>タイムスタンプは実行日時(例: <code>Entra情報レポート_20260830_101502.txt</code>)。同名ファイルの上書きは発生しません。</li>
+    <li>出力先フォルダが存在しない場合は自動作成されます。</li>
+    <li>本ツールが行う書き込みは、出力先フォルダへのレポート作成と上記一時ログのみです(テナント設定・システム設定の変更は行いません)。</li>
+    <li>見本: 同梱の <code>sample-entra-report.txt</code> / <code>sample-entra-report.docx</code> はデモモードで実際に生成した出力例です。</li>
+  </ul>
+</section>
+
+<section class="card" id="sec6">
+  <h2>6. よくあるエラーと対処</h2>
+  <table>
+    <thead><tr><th style="width:36%">症状・メッセージ</th><th>原因と対処</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>「このシステムではスクリプトの実行が無効になっているため…」と表示され起動できない</td>
+        <td>実行ポリシーによる制限。<a href="#sec3">3章</a>のとおり <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File …</code> で起動する。</td>
+      </tr>
+      <tr>
+        <td>進捗ログに「必要なモジュールが n 個不足しています」と表示され、状態がエラーになる</td>
+        <td>Microsoft Graph サブモジュールが未導入。「不足モジュールを自動導入する」にチェックを入れて再実行するか、ログに表示された <code>Install-Module</code> コマンドを実行してから再実行する(<a href="#sec3">3-2節</a>)。</td>
+      </tr>
+      <tr>
+        <td>サインイン画面でエラーになる/同意画面から先に進めない</td>
+        <td>テナント側でユーザーによるアプリ同意が制限されていると、初回接続時に管理者の同意が必要になる。「Microsoft Graph Command Line Tools」への読み取りスコープの同意を、同意ポリシーを管理する担当者に依頼する(<a href="#sec3">3-3節</a>)。</td>
+      </tr>
+      <tr>
+        <td>レポート内の一部セクションが「取得不可(Insufficient privileges …)」になる</td>
+        <td>サインインしたアカウントのロール不足。グローバル閲覧者(Global Reader)以上のロールが割り当てられているか確認する。他セクションの収集は継続されるため、レポート自体は作成される。</td>
+      </tr>
+      <tr>
+        <td>「13. サインインログ」だけが取得不可になる</td>
+        <td>サインインログの取得には Entra ID P1 以上のライセンスが必要。テナントに P1 が無い場合は取得できない(仕様)。レポートの補足欄にも案内が記録される。</td>
+      </tr>
+      <tr>
+        <td>.docx が作成されず .txt だけになる</td>
+        <td>Microsoft Word が未インストールの環境ではWordレポートをスキップする(進捗ログに記録される)。テキストレポートに全データが含まれるため内容の確認は可能。エラー扱いにはならず「状態: 完了」となる。</td>
+      </tr>
+      <tr>
+        <td>スクリプトを直接メモ帳等で編集したら日本語が文字化けした/構文エラーになった</td>
+        <td>本スクリプトは UTF-8(BOM付き)で保存されている必要がある。編集時は文字コードを変えずに保存する(BOMが無いと Windows PowerShell 5.1 が日本語を誤解釈する)。</td>
+      </tr>
+      <tr>
+        <td>状態が「エラー」になった(終了コード 1)</td>
+        <td>進捗ログの最後のメッセージに原因が記録される。上記のいずれにも該当しない場合は、コマンドラインから同じ条件で実行するとコンソールに詳細が表示される(<a href="#sec7">7章</a>)。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card" id="sec7">
+  <h2>7. 付録</h2>
+
+  <h3>7-1. パラメータ一覧</h3>
+  <p><code>EntraReportTool.ps1</code> は2つの実行モードを持ちます。引数なし=GUI、<code>-RunEntraReport</code>=収集エンジン(GUIなし)です。</p>
+  <table>
+    <thead><tr><th style="width:20%">パラメータ</th><th style="width:16%">型・範囲</th><th style="width:22%">既定値</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr><td><code>-RunEntraReport</code></td><td>スイッチ</td><td>-</td><td>収集エンジンをGUIなしで実行する</td></tr>
+      <tr><td><code>-OutputFolder</code></td><td>文字列(パス)</td><td>ツールと同じフォルダー</td><td>レポートの出力先フォルダー(無ければ自動作成)</td></tr>
+      <tr><td><code>-MaxItems</code></td><td>整数 1〜999</td><td>200</td><td>一覧系セクションの取得上限件数</td></tr>
+      <tr><td><code>-DemoMode</code></td><td>スイッチ</td><td>-</td><td>Microsoft Graph に接続せずサンプルデータで出力する</td></tr>
+      <tr><td><code>-InstallModules</code></td><td>スイッチ</td><td>-</td><td>不足モジュールを CurrentUser スコープで自動導入する</td></tr>
+      <tr><td><code>-LogFile</code></td><td>文字列(パス)</td><td>(なし)</td><td>進捗を1行ずつ追記するログファイル。GUIからの実行時は一時ファイルが自動指定される</td></tr>
+    </tbody>
+  </table>
+  <p class="info">エンジンモードの終了コードは、成功=0 / 失敗=1 です(GUIはこの値で完了/エラーを判定しています)。バッチからの成否判定にもそのまま使えます。</p>
+
+  <h3>7-2. コマンドラインからの実行例</h3>
+<pre><code># デモモードで出力レイアウトを確認(接続なし)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Tools\entra-report-tool\EntraReportTool.ps1" -RunEntraReport -DemoMode -OutputFolder "C:\Reports"
+
+# 本番実行(不足モジュールの自動導入つき・取得上限500件・実行記録ログを指定)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Tools\entra-report-tool\EntraReportTool.ps1" -RunEntraReport -InstallModules -MaxItems 500 -OutputFolder "C:\Reports" -LogFile "C:\Reports\entra-run.log"</code></pre>
+  <p class="note">本番実行は対話サインイン(ブラウザー)が必要なため、タスクスケジューラ等の無人実行には適しません(デモモードを除く)。定期的な棚卸しに使う場合も、実行のたびに担当者がサインインする運用としてください。</p>
+</section>
+
+</main>
+<footer class="page-footer">Entra ID情報収集ツール 操作説明書</footer>
+</body>
+</html>

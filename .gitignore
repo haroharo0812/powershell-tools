@@ -1,0 +1,11 @@
+# Visual Studio / Git で扱わないもの
+# ===== OS・エディタ =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*.lnk
+.idea/
+.vscode/
+*.swp

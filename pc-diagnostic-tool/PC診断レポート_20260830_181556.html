@@ -1,0 +1,323 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC診断レポート - WIN-H8TR64FP7LR</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI","Yu Gothic UI",Meiryo,sans-serif; background: #f5f7fa; color: #2b3440; line-height: 1.7; }
+.page-header { background: #0f4c81; color: #ffffff; padding: 22px 28px; }
+.page-header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.page-header .meta { font-size: 0.9rem; opacity: 0.9; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+.card { background: #ffffff; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,76,129,0.10); padding: 20px 24px; margin-top: 20px; }
+.card h2 { color: #0f4c81; font-size: 1.15rem; border-left: 5px solid #0f4c81; padding-left: 10px; margin-bottom: 14px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.tile { flex: 1 1 120px; border-radius: 8px; padding: 10px 14px; text-align: center; }
+.tile-num { font-size: 1.7rem; font-weight: 700; }
+.tile-label { font-size: 0.85rem; }
+.tile-ok { background: #e8f5e9; color: #2e7d32; }
+.tile-caution { background: #fff8e1; color: #8a5a00; }
+.tile-warning { background: #ffebee; color: #c62828; }
+.tile-na { background: #eceff1; color: #546e7a; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.summary th, table.summary td, table.detail-table th, table.detail-table td, table.kv-table th, table.kv-table td { border: 1px solid #d5dde5; padding: 7px 10px; text-align: left; vertical-align: top; }
+table.summary thead th, table.detail-table thead th { background: #0f4c81; color: #ffffff; font-weight: 600; }
+table.summary tbody tr:nth-child(even), table.detail-table tbody tr:nth-child(even) { background: #eef2f7; }
+table.kv-table th { background: #e3ebf3; color: #0f4c81; width: 9em; }
+table.kv-table { margin-bottom: 10px; }
+.badge { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.badge-ok { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.badge-caution { background: #fff8e1; color: #8a5a00; border: 1px solid #ffe082; }
+.badge-warning { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+.badge-na { background: #eceff1; color: #546e7a; border: 1px solid #b0bec5; }
+.item-link { color: #0f4c81; text-decoration: none; }
+.item-link:hover { text-decoration: underline; }
+.improve-item { border-left: 5px solid #b0bec5; background: #f8fafc; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; }
+.improve-warning { border-left-color: #c62828; }
+.improve-caution { border-left-color: #f9a825; }
+.improve-title { font-weight: 700; margin-bottom: 4px; }
+.improve-body { font-size: 0.92rem; }
+.no-issue { color: #2e7d32; background: #e8f5e9; border-radius: 6px; padding: 10px 14px; }
+.detail-block { border-top: 1px dashed #cfd8dc; padding-top: 16px; margin-top: 16px; }
+.detail-block:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+.detail-block h3 { color: #0f4c81; font-size: 1.0rem; margin-bottom: 8px; }
+.detail-table { margin-top: 4px; }
+.disclaimer p { font-size: 0.88rem; color: #5a6673; }
+.page-footer { text-align: center; font-size: 0.8rem; color: #78909c; padding: 14px 0 26px; }
+@media (max-width: 640px) { .card { padding: 14px; } main { padding: 12px 8px 30px; } }
+</style>
+</head>
+<body>
+<header class="page-header">
+  <h1>PC簡易診断レポート</h1>
+  <p class="meta">コンピュータ名: WIN-H8TR64FP7LR ｜ 実行日時: 2026/08/30 18:16:13</p>
+</header>
+<main>
+  <section class="card">
+    <h2>判定サマリー</h2>
+    <div class="tiles">
+      <div class="tile tile-ok"><div class="tile-num">13</div><div class="tile-label">OK</div></div>
+      <div class="tile tile-caution"><div class="tile-num">3</div><div class="tile-label">注意</div></div>
+      <div class="tile tile-warning"><div class="tile-num">0</div><div class="tile-label">警告</div></div>
+      <div class="tile tile-na"><div class="tile-num">0</div><div class="tile-label">スキップ・取得不可</div></div>
+    </div>
+    <table class="summary">
+      <thead><tr><th style="width:20%">診断項目</th><th style="width:8%">判定</th><th style="width:30%">測定値</th><th>判定理由</th></tr></thead>
+      <tbody>
+<tr><td><a class="item-link" href="#item-1">OS基本情報と起動経過時間</a></td><td><span class="badge badge-ok">OK</span></td><td>起動から 0 日経過</td><td>前回起動から7日未満のため問題なし</td></tr>
+<tr><td><a class="item-link" href="#item-2">再起動保留状態</a></td><td><span class="badge badge-ok">OK</span></td><td>保留なし</td><td>再起動を必要とする保留は見つからなかった</td></tr>
+<tr><td><a class="item-link" href="#item-3">CPU負荷</a></td><td><span class="badge badge-ok">OK</span></td><td>使用率 27% (瞬間値)</td><td>CPU使用率 27% は正常範囲</td></tr>
+<tr><td><a class="item-link" href="#item-4">メモリ使用率</a></td><td><span class="badge badge-ok">OK</span></td><td>50.5% 使用 (7.96 GB / 15.78 GB)</td><td>使用率 50.5% は正常範囲</td></tr>
+<tr><td><a class="item-link" href="#item-5">ディスク空き容量</a></td><td><span class="badge badge-ok">OK</span></td><td>C: 空き30.7% / D: 空き85.5%</td><td>全ドライブで空き20%以上を確保できている</td></tr>
+<tr><td><a class="item-link" href="#item-6">物理ディスク健全性</a></td><td><span class="badge badge-ok">OK</span></td><td>全1台 正常</td><td>全ディスクのHealthStatusが正常</td></tr>
+<tr><td><a class="item-link" href="#item-7">スタートアップ登録</a></td><td><span class="badge badge-ok">OK</span></td><td>12件 (重複除去後)</td><td>スタートアップ登録 12件は一般的な範囲</td></tr>
+<tr><td><a class="item-link" href="#item-8">自動開始サービスの停止</a></td><td><span class="badge badge-caution">注意</span></td><td>6件</td><td>自動開始のはずのサービスが複数停止している。必要な機能が動いていない可能性</td></tr>
+<tr><td><a class="item-link" href="#item-9">システムイベントログ</a></td><td><span class="badge badge-caution">注意</span></td><td>Critical/Error 65件 / 直近7日</td><td>直近7日でCritical/Errorが65件と多め</td></tr>
+<tr><td><a class="item-link" href="#item-10">アプリケーションイベントログ</a></td><td><span class="badge badge-ok">OK</span></td><td>Error 13件 / クラッシュ 0件 / WER 0件</td><td>直近7日のErrorは13件、うちクラッシュ0件</td></tr>
+<tr><td><a class="item-link" href="#item-11">Windows Update適用状況</a></td><td><span class="badge badge-ok">OK</span></td><td>最終適用 2026/08/27 (4日前 / KB5120997)</td><td>最終適用が4日前で更新は比較的最近行われている</td></tr>
+<tr><td><a class="item-link" href="#item-12">Windows Defender状態</a></td><td><span class="badge badge-ok">OK</span></td><td>リアルタイム保護: 有効 / 定義 0日前</td><td>リアルタイム保護が有効で定義ファイルも新しい</td></tr>
+<tr><td><a class="item-link" href="#item-13">ネットワーク</a></td><td><span class="badge badge-ok">OK</span></td><td>アダプタ1件 / GW疎通・DNSは詳細参照</td><td>アダプタ・ゲートウェイ疎通・DNSのいずれも正常</td></tr>
+<tr><td><a class="item-link" href="#item-14">電源プラン</a></td><td><span class="badge badge-ok">OK</span></td><td>バランス</td><td>「バランス」プランが有効。標準的な設定で問題なし</td></tr>
+<tr><td><a class="item-link" href="#item-15">TEMPフォルダサイズ</a></td><td><span class="badge badge-caution">注意</span></td><td>5.22 GB (2684ファイル)</td><td>一時ファイルが1GB以上蓄積している</td></tr>
+<tr><td><a class="item-link" href="#item-16">ページファイル設定</a></td><td><span class="badge badge-ok">OK</span></td><td>自動管理(推奨設定) / 1ファイル</td><td>ページファイル構成済み(自動管理(推奨設定))</td></tr>
+
+      </tbody>
+    </table>
+  </section>
+  <section class="card">
+    <h2>改善できる可能性のある対処</h2>
+<div class="improve-item improve-caution"><div class="improve-title"><span class="badge badge-caution">注意</span> 自動開始サービスの停止</div><div class="improve-body">services.msc で該当サービスの状態を確認する。業務システム関連のサービスが含まれる場合は手動開始を試し、繰り返し停止するならイベントログを確認する</div></div>
+<div class="improve-item improve-caution"><div class="improve-title"><span class="badge badge-caution">注意</span> システムイベントログ</div><div class="improve-body">イベントビューアーで件数上位のプロバイダのエラー内容を確認する</div></div>
+<div class="improve-item improve-caution"><div class="improve-title"><span class="badge badge-caution">注意</span> TEMPフォルダサイズ</div><div class="improve-body">「ディスククリーンアップ(cleanmgr)」または「設定 &gt; システム &gt; ストレージ」の一時ファイル削除を実行する。使用中のファイルは削除されないため実行中アプリを閉じてから行う</div></div>
+
+  </section>
+  <section class="card">
+    <h2>項目別詳細</h2>
+<div class="detail-block" id="item-1"><h3>OS基本情報と起動経過時間 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>起動から 0 日経過</td></tr><tr><th>判定理由</th><td>前回起動から7日未満のため問題なし</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>項目</th>
+<th>値</th>
+</tr></thead><tbody>
+<tr><td>OS名</td><td>Microsoft Windows 11 Pro</td></tr>
+<tr><td>バージョン</td><td>10.0.26300 (ビルド 26300)</td></tr>
+<tr><td>前回起動日時</td><td>2026/08/30 05:16:10</td></tr>
+<tr><td>起動からの経過</td><td>0日 12時間 59分</td></tr>
+<tr><td>搭載メモリ</td><td>15.78 GB</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-2"><h3>再起動保留状態 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>保留なし</td></tr><tr><th>判定理由</th><td>再起動を必要とする保留は見つからなかった</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>チェック箇所</th>
+<th>状態</th>
+</tr></thead><tbody>
+<tr><td>Component Based Servicing (CBS)</td><td>保留なし</td></tr>
+<tr><td>Windows Update (再起動要求)</td><td>保留なし</td></tr>
+<tr><td>ファイル名変更の保留 (PFRO)</td><td>保留なし</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-3"><h3>CPU負荷 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>使用率 27% (瞬間値)</td></tr><tr><th>判定理由</th><td>CPU使用率 27% は正常範囲</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>プロセス名</th>
+<th>PID</th>
+<th>累積CPU時間(秒)</th>
+<th>メモリ(MB)</th>
+</tr></thead><tbody>
+<tr><td>chrome</td><td>12752</td><td>1990.3</td><td>203.4</td></tr>
+<tr><td>chrome</td><td>13424</td><td>1363.4</td><td>126.1</td></tr>
+<tr><td>claude</td><td>10884</td><td>1242.1</td><td>157</td></tr>
+<tr><td>chrome</td><td>10832</td><td>1067.6</td><td>439.3</td></tr>
+<tr><td>claude</td><td>12708</td><td>819.2</td><td>445.3</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-4"><h3>メモリ使用率 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>50.5% 使用 (7.96 GB / 15.78 GB)</td></tr><tr><th>判定理由</th><td>使用率 50.5% は正常範囲</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>プロセス名</th>
+<th>PID</th>
+<th>メモリ(MB)</th>
+</tr></thead><tbody>
+<tr><td>Memory Compression</td><td>2400</td><td>963.2</td></tr>
+<tr><td>claude</td><td>12708</td><td>445.3</td></tr>
+<tr><td>chrome</td><td>10832</td><td>439.3</td></tr>
+<tr><td>MsMpEng</td><td>3656</td><td>355.3</td></tr>
+<tr><td>explorer</td><td>9236</td><td>343.5</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-5"><h3>ディスク空き容量 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>C: 空き30.7% / D: 空き85.5%</td></tr><tr><th>判定理由</th><td>全ドライブで空き20%以上を確保できている</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>ドライブ</th>
+<th>合計容量</th>
+<th>空き容量</th>
+<th>空き率(%)</th>
+</tr></thead><tbody>
+<tr><td>C:</td><td>456.32 GB</td><td>139.89 GB</td><td>30.7</td></tr>
+<tr><td>D:</td><td>19.53 GB</td><td>16.70 GB</td><td>85.5</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-6"><h3>物理ディスク健全性 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>全1台 正常</td></tr><tr><th>判定理由</th><td>全ディスクのHealthStatusが正常</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>ディスク名</th>
+<th>種別</th>
+<th>接続方式</th>
+<th>健全性</th>
+<th>容量</th>
+</tr></thead><tbody>
+<tr><td>KOWIN KAE2000A512NS87</td><td>SSD</td><td>SATA</td><td>Healthy</td><td>476.94 GB</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-7"><h3>スタートアップ登録 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>12件 (重複除去後)</td></tr><tr><th>判定理由</th><td>スタートアップ登録 12件は一般的な範囲</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>名前</th>
+<th>取得元</th>
+<th>コマンド</th>
+</tr></thead><tbody>
+<tr><td>Adobe Acrobat Synchronizer</td><td>HKCU Run</td><td>&quot;C:\Program Files\Adobe\Acrobat DC\Acrobat\AdobeCollabSync.exe&quot;</td></tr>
+<tr><td>Adobe Acrobat Synchronizer</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Program Files\Adobe\Acrobat DC\Acrobat\AdobeCollabSync.exe&quot;</td></tr>
+<tr><td>ai.mainfunc.genspark.claw.beta</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Users\HideoA\AppData\Local\Programs\Genspark Claw\Genspark Claw.exe&quot; --auto-launched</td></tr>
+<tr><td>ai.mainfunc.genspark.claw.beta</td><td>HKCU Run</td><td>&quot;C:\Users\HideoA\AppData\Local\Programs\Genspark Claw\Genspark Claw.exe&quot; --auto-launched</td></tr>
+<tr><td>Amazon Music</td><td>HKCU Run</td><td>C:\Users\HideoA\AppData\Local\Amazon Music\Amazon Music.exe</td></tr>
+<tr><td>Amazon Music</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>C:\Users\HideoA\AppData\Local\Amazon Music\Amazon Music.exe</td></tr>
+<tr><td>Amazon Music Helper</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Users\HideoA\AppData\Local\Amazon Music\Amazon Music Helper.exe&quot;</td></tr>
+<tr><td>Amazon Music Helper</td><td>HKCU Run</td><td>&quot;C:\Users\HideoA\AppData\Local\Amazon Music\Amazon Music Helper.exe&quot;</td></tr>
+<tr><td>BingWallpaperDaemon</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>C:\Users\HideoA\AppData\Local\Temp\bwpdb49666b-0919-48e4-8108-986e20fa8780\UnInstDaemon.exe</td></tr>
+<tr><td>BingWallpaperDaemon</td><td>HKCU Run</td><td>C:\Users\HideoA\AppData\Local\Temp\bwpdb49666b-0919-48e4-8108-986e20fa8780\UnInstDaemon.exe</td></tr>
+<tr><td>com.squirrel.slack.slack</td><td>HKCU Run</td><td>&quot;C:\Users\HideoA\AppData\Local\slack\slack.exe&quot; --process-start-args --startup</td></tr>
+<tr><td>com.squirrel.slack.slack</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Users\HideoA\AppData\Local\slack\slack.exe&quot; --process-start-args --startup</td></tr>
+<tr><td>Docker Desktop</td><td>HKCU Run</td><td>C:\Users\HideoA\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe</td></tr>
+<tr><td>Docker Desktop</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>C:\Users\HideoA\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe</td></tr>
+<tr><td>GoogleDriveFS</td><td>WMI: HKU\S-1-5-18\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Program Files\Google\Drive File Stream\130.0.2.0\GoogleDriveFS.exe&quot; --startup_mode</td></tr>
+<tr><td>GoogleDriveFS</td><td>HKCU Run</td><td>&quot;C:\Program Files\Google\Drive File Stream\130.0.2.0\GoogleDriveFS.exe&quot; --startup_mode</td></tr>
+<tr><td>GoogleDriveFS</td><td>WMI: HKU\.DEFAULT\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Program Files\Google\Drive File Stream\130.0.2.0\GoogleDriveFS.exe&quot; --startup_mode</td></tr>
+<tr><td>GoogleDriveFS</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Program Files\Google\Drive File Stream\130.0.2.0\GoogleDriveFS.exe&quot; --startup_mode</td></tr>
+<tr><td>Microsoft.Lists</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>C:\Users\HideoA\AppData\Local\Microsoft\OneDrive\26.153.0809.0004\OneDrive.Sync.Service.exe</td></tr>
+<tr><td>Microsoft.Lists</td><td>HKCU Run</td><td>C:\Users\HideoA\AppData\Local\Microsoft\OneDrive\26.153.0809.0004\OneDrive.Sync.Service.exe</td></tr>
+<tr><td>MicrosoftEdgeAutoLaunch_C52105B91480F8C75F38D2B53142F9FC</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe&quot; --win-session-start</td></tr>
+<tr><td>MicrosoftEdgeAutoLaunch_C52105B91480F8C75F38D2B53142F9FC</td><td>HKCU Run</td><td>&quot;C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe&quot; --win-session-start</td></tr>
+<tr><td>OneDrive</td><td>WMI: HKU\S-1-5-21-656466720-2309810679-3115283150-1004\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>&quot;C:\Users\HideoA\AppData\Local\Microsoft\OneDrive\OneDrive.exe&quot; /background</td></tr>
+<tr><td>OneDrive</td><td>HKCU Run</td><td>&quot;C:\Users\HideoA\AppData\Local\Microsoft\OneDrive\OneDrive.exe&quot; /background</td></tr>
+<tr><td>SecurityHealth</td><td>HKLM Run</td><td>C:\WINDOWS\system32\SecurityHealthSystray.exe</td></tr>
+<tr><td>SecurityHealth</td><td>WMI: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</td><td>%windir%\system32\SecurityHealthSystray.exe</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-8"><h3>自動開始サービスの停止 <span class="badge badge-caution">注意</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>6件</td></tr><tr><th>判定理由</th><td>自動開始のはずのサービスが複数停止している。必要な機能が動いていない可能性</td></tr><tr><th>改善のヒント</th><td>services.msc で該当サービスの状態を確認する。業務システム関連のサービスが含まれる場合は手動開始を試し、繰り返し停止するならイベントログを確認する</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>サービス名</th>
+<th>表示名</th>
+<th>状態</th>
+<th>終了コード</th>
+</tr></thead><tbody>
+<tr><td>debugregsvc</td><td>debugregsvc</td><td>Stopped</td><td>0</td></tr>
+<tr><td>GoogleUpdaterInternalService152.0.7933.0</td><td>Google Updater 内部サービス (GoogleUpdaterInternalService152.0.7933.0)</td><td>Stopped</td><td>0</td></tr>
+<tr><td>GoogleUpdaterService152.0.7933.0</td><td>Google Updater サービス (GoogleUpdaterService152.0.7933.0)</td><td>Stopped</td><td>0</td></tr>
+<tr><td>Intel(R) Platform License Manager Service</td><td>Intel(R) Platform License Manager Service</td><td>Stopped</td><td>0</td></tr>
+<tr><td>StiSvc</td><td>Windows Image Acquisition (WIA)</td><td>Stopped</td><td>0</td></tr>
+<tr><td>WMPNetworkSvc</td><td>Windows Media Player Network Sharing Service</td><td>Stopped</td><td>1008</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-9"><h3>システムイベントログ <span class="badge badge-caution">注意</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>Critical/Error 65件 / 直近7日</td></tr><tr><th>判定理由</th><td>直近7日でCritical/Errorが65件と多め</td></tr><tr><th>改善のヒント</th><td>イベントビューアーで件数上位のプロバイダのエラー内容を確認する</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>種別</th>
+<th>内容</th>
+<th>件数</th>
+<th>補足</th>
+</tr></thead><tbody>
+<tr><td>プロバイダ別件数(上位)</td><td>Service Control Manager</td><td>41</td><td></td></tr>
+<tr><td>プロバイダ別件数(上位)</td><td>Microsoft-Windows-BitLocker-Driver</td><td>21</td><td></td></tr>
+<tr><td>プロバイダ別件数(上位)</td><td>Microsoft-Windows-DistributedCOM</td><td>2</td><td></td></tr>
+<tr><td>プロバイダ別件数(上位)</td><td>Microsoft-Windows-HAL</td><td>1</td><td></td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-10"><h3>アプリケーションイベントログ <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>Error 13件 / クラッシュ 0件 / WER 0件</td></tr><tr><th>判定理由</th><td>直近7日のErrorは13件、うちクラッシュ0件</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>種別</th>
+<th>内容</th>
+<th>件数</th>
+<th>補足</th>
+</tr></thead><tbody>
+<tr><td>プロバイダ別件数(上位)</td><td>.NET Runtime</td><td>10</td><td></td></tr>
+<tr><td>プロバイダ別件数(上位)</td><td>MsiInstaller</td><td>3</td><td></td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-11"><h3>Windows Update適用状況 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>最終適用 2026/08/27 (4日前 / KB5120997)</td></tr><tr><th>判定理由</th><td>最終適用が4日前で更新は比較的最近行われている</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>更新プログラム</th>
+<th>種類</th>
+<th>適用日</th>
+</tr></thead><tbody>
+<tr><td>KB5120997</td><td>Update</td><td>2026/08/27</td></tr>
+<tr><td>KB5120998</td><td>Update</td><td>2026/08/27</td></tr>
+<tr><td>KB5121794</td><td>Update</td><td>2026/08/27</td></tr>
+<tr><td>KB5120708</td><td>Update</td><td>2026/08/12</td></tr>
+<tr><td>KB5054156</td><td>Update</td><td>2025/09/29</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-12"><h3>Windows Defender状態 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>リアルタイム保護: 有効 / 定義 0日前</td></tr><tr><th>判定理由</th><td>リアルタイム保護が有効で定義ファイルも新しい</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>項目</th>
+<th>値</th>
+</tr></thead><tbody>
+<tr><td>リアルタイム保護</td><td>有効</td></tr>
+<tr><td>ウイルス対策エンジン</td><td>Normal</td></tr>
+<tr><td>定義ファイル最終更新</td><td>2026/08/30 06:48</td></tr>
+<tr><td>定義ファイル経過日数</td><td>0日</td></tr>
+<tr><td>スキャン実行中(推定)</td><td>なし</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-13"><h3>ネットワーク <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>アダプタ1件 / GW疎通・DNSは詳細参照</td></tr><tr><th>判定理由</th><td>アダプタ・ゲートウェイ疎通・DNSのいずれも正常</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>確認内容</th>
+<th>結果</th>
+<th>補足</th>
+</tr></thead><tbody>
+<tr><td>有効なアダプタ</td><td>イーサネット (Realtek PCIe GbE Family Controller)</td><td>リンク速度: 1 Gbps</td></tr>
+<tr><td>既定ゲートウェイ疎通</td><td>OK (192.168.10.221)</td><td>ping応答あり</td></tr>
+<tr><td>DNS名前解決</td><td>OK (example.com -&gt; 104.20.23.154)</td><td></td></tr>
+<tr><td>プロキシ設定</td><td>無効</td><td>意図しないプロキシ設定は「Webだけ繋がらない」原因になる</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-14"><h3>電源プラン <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>バランス</td></tr><tr><th>判定理由</th><td>「バランス」プランが有効。標準的な設定で問題なし</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>項目</th>
+<th>値</th>
+</tr></thead><tbody>
+<tr><td>アクティブなプラン</td><td>バランス</td></tr>
+<tr><td>GUID</td><td>381b4222-f694-41f0-9685-ff5bb260df2e</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-15"><h3>TEMPフォルダサイズ <span class="badge badge-caution">注意</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>5.22 GB (2684ファイル)</td></tr><tr><th>判定理由</th><td>一時ファイルが1GB以上蓄積している</td></tr><tr><th>改善のヒント</th><td>「ディスククリーンアップ(cleanmgr)」または「設定 &gt; システム &gt; ストレージ」の一時ファイル削除を実行する。使用中のファイルは削除されないため実行中アプリを閉じてから行う</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>ファイル名</th>
+<th>サイズ</th>
+<th>最終更新日時</th>
+</tr></thead><tbody>
+<tr><td>Microsoft.WebTools.Azure.Functions.Vsix.vsix</td><td>385.9 MB</td><td>2026/08/28 23:23</td></tr>
+<tr><td>CodeSetup-stable-08d4889f9ec4a1685d257b9b95de036c8e1ce1e5.exe</td><td>220.9 MB</td><td>2026/08/30 14:26</td></tr>
+<tr><td>GitHub Copilot-1.0.26-installer.exe</td><td>170.7 MB</td><td>2026/08/30 17:38</td></tr>
+<tr><td>VisualStudio.GitHub.Copilot.vsix</td><td>149.5 MB</td><td>2026/08/28 23:22</td></tr>
+<tr><td>wctD561.tmp</td><td>124.7 MB</td><td>2026/08/26 02:28</td></tr>
+</tbody></table>
+</div>
+<div class="detail-block" id="item-16"><h3>ページファイル設定 <span class="badge badge-ok">OK</span></h3><table class="kv-table"><tbody><tr><th>測定値</th><td>自動管理(推奨設定) / 1ファイル</td></tr><tr><th>判定理由</th><td>ページファイル構成済み(自動管理(推奨設定))</td></tr><tr><th>改善のヒント</th><td>(特になし)</td></tr></tbody></table><table class="detail-table"><thead><tr>
+<th>ファイル</th>
+<th>割当(MB)</th>
+<th>使用中(MB)</th>
+<th>ピーク(MB)</th>
+<th>使用率(%)</th>
+</tr></thead><tbody>
+<tr><td>C:\pagefile.sys</td><td>2432</td><td>124</td><td>137</td><td>5.1</td></tr>
+<tr><td>管理方式: 自動管理(推奨設定)</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+</div>
+
+  </section>
+  <section class="card">
+    <h2>実行環境情報</h2>
+    <table class="kv-table"><tbody>
+<tr><th>コンピュータ名</th><td>WIN-H8TR64FP7LR</td></tr>
+<tr><th>実行ユーザー</th><td>WIN-H8TR64FP7LR\HideoA</td></tr>
+<tr><th>OS</th><td>Microsoft Windows 11 Pro (ビルド 26300)</td></tr>
+<tr><th>PowerShellバージョン</th><td>5.1.26100.9278</td></tr>
+<tr><th>管理者権限</th><td>なし(一部項目の情報が限定される場合があります)</td></tr>
+<tr><th>診断開始日時</th><td>2026/08/30 18:15:56</td></tr>
+<tr><th>診断所要時間</th><td>15.9 秒</td></tr>
+<tr><th>イベントログ集計期間</th><td>直近 7 日</td></tr>
+<tr><th>上位プロセス表示件数</th><td>5 件</td></tr>
+
+    </tbody></table>
+  </section>
+  <section class="card disclaimer">
+    <h2>免責事項</h2>
+    <p>本レポートは実行時点のシステム情報を自動収集した簡易診断であり、確定診断ではありません。
+    「警告」はあくまで可能性の指摘であり、ハードウェア故障などの最終判断はメーカー診断や専門部署の確認が必要です。
+    また、設定変更やソフトウェアの削除を行う場合は、所属組織のルール・管理部門の方針に従ってください。</p>
+  </section>
+</main>
+<footer class="page-footer">システムレポートツール (SystemReportTool.ps1) により自動生成</footer>
+</body>
+</html>

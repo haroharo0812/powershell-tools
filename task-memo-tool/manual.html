@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タスクメモ管理ツール 操作説明書</title>
+<style>
+  :root {
+    --main: #0f4c81;
+    --main-light: #e8f0f8;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #2b3440;
+    --code-bg: #1e2a38;
+    --code-fg: #e8edf3;
+    --border: #d6dee8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Yu Gothic UI", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f4c81 0%, #1d6bb0 100%);
+    color: #fff;
+    padding: 36px 24px 28px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; }
+  header p  { margin: 0; opacity: .9; font-size: 14px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  nav.toc {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15,76,129,.10);
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  nav.toc h2 { margin: 0 0 8px; font-size: 15px; color: var(--main); }
+  nav.toc ol { margin: 0; padding-left: 22px; }
+  nav.toc a { color: var(--main); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section.card {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15,76,129,.10);
+    padding: 24px 28px;
+    margin-bottom: 28px;
+  }
+  h2.sec {
+    margin: 0 0 16px;
+    padding: 8px 14px;
+    background: var(--main);
+    color: #fff;
+    font-size: 18px;
+    border-radius: 6px;
+  }
+  h3 { color: var(--main); font-size: 16px; margin: 24px 0 8px; border-left: 4px solid var(--main); padding-left: 10px; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0 18px;
+    font-size: 14px;
+  }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+  thead th { background: var(--main); color: #fff; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #eef3f9; }
+  pre.code {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 14px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  code.inline {
+    background: var(--main-light);
+    color: var(--main);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+  }
+  .note {
+    background: var(--main-light);
+    border-left: 4px solid var(--main);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  ol.steps > li { margin-bottom: 10px; }
+  /* --- 全体構成図 --- */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+  .flow .box {
+    background: var(--main-light);
+    border: 2px solid var(--main);
+    color: var(--main);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 120px;
+  }
+  .flow .box small { display: block; font-weight: 400; color: var(--text); font-size: 12px; }
+  .flow .arrow { color: var(--main); font-size: 20px; font-weight: 700; }
+  /* --- GUIモック --- */
+  .mock {
+    border: 1px solid #9fb4c8;
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 780px;
+    margin: 16px auto;
+    box-shadow: 0 4px 14px rgba(15,76,129,.18);
+    font-size: 12.5px;
+    background: #f0f0f0;
+  }
+  .mock .titlebar {
+    background: var(--main);
+    color: #fff;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .mock .body { padding: 12px; }
+  .mock .row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .mock label { color: #333; }
+  .mock .input, .mock .combo {
+    background: #fff;
+    border: 1px solid #8ca4bb;
+    border-radius: 3px;
+    padding: 3px 8px;
+    color: #444;
+  }
+  .mock .input.wide { flex: 1; min-width: 200px; }
+  .mock .combo::after { content: " ▼"; color: #7d8da0; font-size: 10px; }
+  .mock .btn {
+    background: #e6edf5;
+    border: 1px solid var(--main);
+    border-radius: 4px;
+    padding: 5px 14px;
+    color: var(--main);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mock .btn.primary { background: var(--main); color: #fff; }
+  .mock table.grid { margin: 8px 0; font-size: 12px; }
+  .mock table.grid th { background: #dbe5ef; color: #333; border: 1px solid #b9c8d8; padding: 4px 8px; }
+  .mock table.grid td { border: 1px solid #c9d6e3; padding: 4px 8px; background: #fff; }
+  .mock .statusbar {
+    background: #e2e9f1;
+    border-top: 1px solid #b9c8d8;
+    padding: 4px 12px;
+    color: #445;
+    font-size: 12px;
+  }
+  .mock .btnrow { display: flex; gap: 8px; margin-top: 8px; }
+  .mock .spacer { flex: 1; }
+  .stepnum {
+    display: inline-block;
+    background: var(--main);
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    text-align: center;
+    font-size: 12px;
+    margin-right: 6px;
+  }
+  /* --- Excel表示イメージ --- */
+  table.excel { font-size: 13px; }
+  table.excel th { background: #217346; color: #fff; border: 1px solid #b8c6b8; padding: 4px 10px; font-weight: 600; }
+  table.excel td { border: 1px solid #cfd8cf; padding: 4px 10px; background: #fff; }
+  table.excel td.head { background: #eaf1ea; font-weight: 600; }
+  footer { text-align: center; color: #7a8a9a; font-size: 12.5px; padding: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>タスクメモ管理ツール 操作説明書</h1>
+  <p>TaskMemoTool.ps1 — GUI画面でタスクメモを登録し、一覧CSV(UTF-8 BOM付き)を出力するツール</p>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#sec1">概要</a></li>
+    <li><a href="#sec2">動作環境</a></li>
+    <li><a href="#sec3">セットアップ</a></li>
+    <li><a href="#sec4">操作手順</a></li>
+    <li><a href="#sec5">出力仕様</a></li>
+    <li><a href="#sec6">よくあるエラーと対処</a></li>
+    <li><a href="#sec7">付録(パラメータ一覧・コマンドラインからの実行)</a></li>
+  </ol>
+</nav>
+
+<!-- ================================================================ -->
+<section class="card" id="sec1">
+  <h2 class="sec">1. 概要</h2>
+
+  <h3>できること</h3>
+  <ul>
+    <li>GUI画面で本日のタスク(タスク名・開始/終了時刻・優先度・分類・メモ)を一覧に登録できます。</li>
+    <li>登録時に「タスク名の必須チェック」「終了時刻&gt;開始時刻の整合チェック」「時間帯の重複警告」を自動で行います。</li>
+    <li>登録内容は常に開始時刻順に整列され、件数と合計所要時間が画面下部に常時表示されます。</li>
+    <li>ワンクリックで、Excelでそのまま開けるタスクメモCSV(UTF-8 BOM付き)を出力できます。</li>
+    <li><code class="inline">-IncludeGaps</code> 指定時は、タスク間の空き時間を「(空き時間)」行としてCSVに挿入します。</li>
+  </ul>
+
+  <h3>全体構成</h3>
+  <div class="flow">
+    <div class="box">GUI画面<small>タスク入力</small></div>
+    <div class="arrow">→</div>
+    <div class="box">検証<small>必須/整合/重複</small></div>
+    <div class="arrow">→</div>
+    <div class="box">一覧表示<small>開始時刻順</small></div>
+    <div class="arrow">→</div>
+    <div class="box">CSV出力<small>UTF-8 BOM付き</small></div>
+    <div class="arrow">→</div>
+    <div class="box">Excelで閲覧<small>ダブルクリックのみ</small></div>
+  </div>
+
+  <div class="note">
+    本ツールは「画面(表示・イベント)」と「ロジック(検証・CSV生成)」を分離した構成です。
+    <code class="inline">-SelfTest</code> スイッチを付けて実行すると、GUIを表示せずにサンプルデータでCSV出力経路の動作確認ができます(納品後の環境確認にも利用できます)。
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="card" id="sec2">
+  <h2 class="sec">2. 動作環境</h2>
+  <table>
+    <thead><tr><th style="width:220px">項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>OS</td><td>Windows 10 / Windows 11</td></tr>
+      <tr><td>PowerShell</td><td>Windows PowerShell 5.1(OS標準搭載)で動作。PowerShell 7 でも動作します。</td></tr>
+      <tr><td>権限</td><td>一般ユーザー権限で実行可能(管理者権限は不要)。</td></tr>
+      <tr><td>必要モジュール</td><td>追加インストール不要。GUIに使用する Windows Forms は OS 標準の .NET コンポーネントです。</td></tr>
+      <tr><td>画面</td><td>GUIモードはデスクトップ環境が必要です。<code class="inline">-SelfTest</code> はコンソールのみで動作します。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section class="card" id="sec3">
+  <h2 class="sec">3. セットアップ</h2>
+
+  <h3>手順1: ファイルの配置</h3>
+  <p><code class="inline">TaskMemoTool.ps1</code> を任意のフォルダーにコピーします。CSVの出力先を指定しない場合、保存ダイアログの初期フォルダーはこのスクリプトの配置フォルダーになります。</p>
+
+  <h3>手順2: 実行ポリシーの扱い</h3>
+  <p>PowerShell の実行ポリシーにより .ps1 の実行が制限されている環境では、システム設定を変更せずに済む「その実行だけポリシーを迂回する」起動方法を推奨します。</p>
+  <pre class="code">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\TaskMemoTool.ps1</pre>
+  <p>また、Webやメール経由で受け取ったファイルはブロック属性が付くことがあります。その場合は次のコマンドで解除できます。</p>
+  <pre class="code">Unblock-File -Path .\TaskMemoTool.ps1</pre>
+
+  <h3>手順3: 動作確認</h3>
+  <p>GUIを表示せずに、CSV出力経路が正しく動くことを確認できます。</p>
+  <pre class="code">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\TaskMemoTool.ps1 -SelfTest</pre>
+  <p>「SelfTest 結果 : 成功」と表示され、配置フォルダーに <code class="inline">sample-taskmemo.csv</code> が生成されれば正常です。</p>
+</section>
+
+<!-- ================================================================ -->
+<section class="card" id="sec4">
+  <h2 class="sec">4. 操作手順</h2>
+
+  <h3>画面レイアウト</h3>
+  <div class="mock">
+    <div class="titlebar"><span>タスクメモ管理 — 2026/08/30(日)</span><span>✕</span></div>
+    <div class="body">
+      <div class="row">
+        <label>タスク名 (必須)</label>
+        <span class="input wide">朝会(チーム定例)</span>
+      </div>
+      <div class="row">
+        <label>開始</label><span class="combo">09:00</span>
+        <label>終了</label><span class="combo">09:30</span>
+        <label>優先度</label><span class="combo">高</span>
+        <label>分類</label><span class="combo">会議</span>
+        <span class="spacer"></span>
+        <span class="btn primary">追加(A)</span>
+      </div>
+      <div class="row">
+        <label>メモ</label>
+        <span class="input wide">進捗と課題を共有する</span>
+      </div>
+      <table class="grid">
+        <thead><tr><th>開始</th><th>終了</th><th>所要(分)</th><th>タスク名</th><th>優先度</th><th>分類</th><th>メモ</th></tr></thead>
+        <tbody>
+          <tr><td>09:00</td><td>09:30</td><td>30</td><td>朝会(チーム定例)</td><td>高</td><td>会議</td><td>進捗と課題を共有する</td></tr>
+          <tr><td>10:00</td><td>12:00</td><td>120</td><td>操作手順書ドラフト作成</td><td>中</td><td>資料作成</td><td>参照資料: 資料A,資料B</td></tr>
+        </tbody>
+      </table>
+      <div class="btnrow">
+        <span class="btn">選択行を削除(D)</span>
+        <span class="btn">クリア(C)</span>
+        <span class="spacer"></span>
+        <span class="btn primary">CSV出力(S)</span>
+      </div>
+    </div>
+    <div class="statusbar">登録タスク: 2 件&nbsp;&nbsp;&nbsp;&nbsp;合計所要時間: 150 分 (2時間30分)</div>
+  </div>
+
+  <h3>画面項目</h3>
+  <table>
+    <thead><tr><th style="width:150px">項目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>タスク名 (必須)</td><td>自由入力(最大100文字)。未入力のまま追加すると入力エラーになります。</td></tr>
+      <tr><td>開始 / 終了</td><td>00:00〜23:30 の30分刻みの一覧から選択(直接入力は不可)。起動時の既定値は「現在時刻を含む30分枠」が開始、その1時間後が終了(23:30 を超えないよう自動調整)。</td></tr>
+      <tr><td>優先度</td><td>高 / 中 / 低 から選択。既定は「中」。</td></tr>
+      <tr><td>分類</td><td>会議 / 作業 / 資料作成 / 確認 / その他 から選択、または自由入力も可能。既定は「作業」。未入力の場合は「その他」として登録されます。</td></tr>
+      <tr><td>メモ</td><td>自由入力(最大200文字・省略可)。カンマやダブルクォートを含んでもCSVに正しく出力されます。</td></tr>
+      <tr><td>一覧</td><td>登録済みタスクを開始時刻順に表示(読み取り専用・行単位で選択)。</td></tr>
+      <tr><td>ステータスバー</td><td>登録件数と合計所要時間(分と時間換算)を常時表示。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>操作の流れ</h3>
+  <ol class="steps">
+    <li><span class="stepnum">1</span><strong>起動</strong> — <code class="inline">TaskMemoTool.ps1</code> を実行すると「タスクメモ管理 — 本日日付」のウィンドウが表示されます。</li>
+    <li><span class="stepnum">2</span><strong>タスクの入力</strong> — タスク名を入力し、開始/終了時刻・優先度・分類・メモを設定します。</li>
+    <li><span class="stepnum">3</span><strong>追加</strong> — [追加(A)] ボタン(または Enter キー)で一覧に登録します。このとき次の検証が行われます。
+      <ul>
+        <li>タスク名が未入力 → 「タスク名を入力してください。」(登録されません)</li>
+        <li>終了時刻が開始時刻以前 → 「終了時刻は開始時刻より後にしてください。」(登録されません)</li>
+        <li>既存タスクと時間帯が重複 → 重複相手を提示して「このまま追加しますか?」の確認([はい]で登録続行)</li>
+      </ul>
+    </li>
+    <li><span class="stepnum">4</span><strong>一覧の確認</strong> — 登録すると一覧は自動的に開始時刻順へ整列し、ステータスバーの件数・合計所要時間が更新されます。</li>
+    <li><span class="stepnum">5</span><strong>修正</strong> — 誤って登録した行は、行を選択して [選択行を削除(D)]。全件をやり直す場合は [クリア(C)](確認ダイアログあり)。</li>
+    <li><span class="stepnum">6</span><strong>CSV出力</strong> — [CSV出力(S)] を押すと保存ダイアログ「タスクメモCSVの保存先を選択」が開きます。既定ファイル名は <code class="inline">タスクメモ_yyyyMMdd.csv</code> です。</li>
+    <li><span class="stepnum">7</span><strong>完了</strong> — 保存が完了すると出力先パスを示す完了メッセージが表示されます。出力したCSVはExcelのダブルクリックでそのまま開けます。</li>
+  </ol>
+
+  <div class="note">
+    ボタンはキーボードでも操作できます: <code class="inline">Alt+A</code>=追加 / <code class="inline">Alt+D</code>=選択行を削除 / <code class="inline">Alt+C</code>=クリア / <code class="inline">Alt+S</code>=CSV出力。
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="card" id="sec5">
+  <h2 class="sec">5. 出力仕様</h2>
+
+  <h3>ファイル名規則</h3>
+  <table>
+    <thead><tr><th style="width:160px">モード</th><th>ファイル名</th><th>備考</th></tr></thead>
+    <tbody>
+      <tr><td>GUIモード</td><td><code class="inline">タスクメモ_yyyyMMdd.csv</code>(例: タスクメモ_20260830.csv)</td><td>保存ダイアログの既定値。変更可能。</td></tr>
+      <tr><td>SelfTestモード</td><td><code class="inline">sample-taskmemo.csv</code></td><td>固定。出力先は <code class="inline">-OutputFolder</code>(既定: スクリプト配置フォルダー)。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>形式と文字コード</h3>
+  <ul>
+    <li>形式: CSV(RFC 4180 準拠)。カンマ・ダブルクォート・改行を含む値のみ <code class="inline">"..."</code> で囲み、値中のダブルクォートは <code class="inline">""</code> と2つ重ねてエスケープします。</li>
+    <li>文字コード: <strong>UTF-8(BOM付き)</strong>。ExcelはBOM(先頭3バイト EF BB BF)の無いUTF-8 CSVをダブルクリックで開くとシフトJISと誤認して日本語が文字化けするため、BOM付きで出力しています。これによりExcelでの追加操作(データのインポート等)は不要です。</li>
+  </ul>
+
+  <h3>行構成</h3>
+  <table>
+    <thead><tr><th style="width:120px">行</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>1行目</td><td>タイトル行: <code class="inline">本日のタスクメモ,yyyy/MM/dd(ddd)</code>(曜日は日本語表記)</td></tr>
+      <tr><td>2行目</td><td>空行</td></tr>
+      <tr><td>3行目</td><td>ヘッダー行: <code class="inline">No,開始,終了,所要(分),タスク名,優先度,分類,メモ</code></td></tr>
+      <tr><td>4行目〜</td><td>明細行(開始時刻順)。<code class="inline">-IncludeGaps</code> 指定時は、タスク間に空きがある箇所へ「(空き時間)」行(No列は空欄)を挿入。</td></tr>
+      <tr><td>明細の後</td><td>空行</td></tr>
+      <tr><td>最終行</td><td>集計行: No列=「合計」、所要(分)列=合計分、タスク名列=「件数: n件」</td></tr>
+    </tbody>
+  </table>
+
+  <h3>出力例(sample-taskmemo.csv の内容)</h3>
+  <pre class="code">本日のタスクメモ,2026/08/30(日)
+
+No,開始,終了,所要(分),タスク名,優先度,分類,メモ
+1,09:00,09:30,30,朝会(チーム定例),高,会議,進捗と課題を共有する
+2,10:00,12:00,120,操作手順書ドラフト作成,中,資料作成,"参照資料: 資料A,資料B"
+3,13:00,13:30,30,問い合わせ対応状況の確認,低,確認,"ステータスを""完了""へ更新する"
+
+合計,,,180,件数: 3件,,,</pre>
+
+  <h3>Excelで開いたときの見え方</h3>
+  <table class="excel">
+    <thead>
+      <tr><th style="width:36px"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="head">1</td><td>本日のタスクメモ</td><td>2026/08/30(日)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="head">2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="head">3</td><td>No</td><td>開始</td><td>終了</td><td>所要(分)</td><td>タスク名</td><td>優先度</td><td>分類</td><td>メモ</td></tr>
+      <tr><td class="head">4</td><td>1</td><td>09:00</td><td>09:30</td><td>30</td><td>朝会(チーム定例)</td><td>高</td><td>会議</td><td>進捗と課題を共有する</td></tr>
+      <tr><td class="head">5</td><td>2</td><td>10:00</td><td>12:00</td><td>120</td><td>操作手順書ドラフト作成</td><td>中</td><td>資料作成</td><td>参照資料: 資料A,資料B</td></tr>
+      <tr><td class="head">6</td><td>3</td><td>13:00</td><td>13:30</td><td>30</td><td>問い合わせ対応状況の確認</td><td>低</td><td>確認</td><td>ステータスを"完了"へ更新する</td></tr>
+      <tr><td class="head">7</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="head">8</td><td>合計</td><td></td><td></td><td>180</td><td>件数: 3件</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px; color:#5a6a7a;">※メモ内のカンマやダブルクォートも、エスケープが解除された正しい形で表示されます。</p>
+</section>
+
+<!-- ================================================================ -->
+<section class="card" id="sec6">
+  <h2 class="sec">6. よくあるエラーと対処</h2>
+  <table>
+    <thead><tr><th style="width:34%">症状 / メッセージ</th><th style="width:30%">原因</th><th>対処</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>「このシステムではスクリプトの実行が無効になっているため…」と表示され起動できない</td>
+        <td>PowerShell の実行ポリシーによる制限</td>
+        <td>3章の起動方法(<code class="inline">-ExecutionPolicy Bypass -File</code>)で実行する。</td>
+      </tr>
+      <tr>
+        <td>起動直後に <code class="inline">OutputFolder</code> の検証エラーで停止する</td>
+        <td><code class="inline">-OutputFolder</code> に存在しないフォルダーを指定した</td>
+        <td>実在するフォルダーのパスを指定する(フォルダーを先に作成する)。</td>
+      </tr>
+      <tr>
+        <td>「タスク名を入力してください。」</td>
+        <td>タスク名が未入力(空白のみを含む)のまま [追加] を押した</td>
+        <td>タスク名を入力してから追加する。</td>
+      </tr>
+      <tr>
+        <td>「終了時刻は開始時刻より後にしてください。」</td>
+        <td>終了時刻が開始時刻と同じか、それより前になっている</td>
+        <td>終了時刻を開始時刻より後の時刻に選び直す。</td>
+      </tr>
+      <tr>
+        <td>「次のタスクと時間帯が重複しています。」</td>
+        <td>登録済みタスクと時間帯が重なっている(警告であり、エラーではありません)</td>
+        <td>意図した重複なら [はい] で登録続行。そうでなければ [いいえ] で戻り時刻を修正する。</td>
+      </tr>
+      <tr>
+        <td>「CSV出力に失敗しました。」</td>
+        <td>出力先の同名CSVをExcelで開いたまま上書きしようとした、または出力先に書き込み権限がない</td>
+        <td>Excelで開いているCSVを閉じてから再出力する。または別名・別フォルダーに保存する。</td>
+      </tr>
+      <tr>
+        <td>Excelで開くと日本語が文字化けする</td>
+        <td>出力後のCSVを他のエディタで「BOM無しUTF-8」として再保存した</td>
+        <td>本ツールが出力した直後のCSVはBOM付きのため文字化けしません。再保存する場合は「UTF-8(BOM付き)」を指定する。</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================ -->
+<section class="card" id="sec7">
+  <h2 class="sec">7. 付録</h2>
+
+  <h3>パラメータ一覧</h3>
+  <table>
+    <thead><tr><th style="width:160px">パラメータ</th><th style="width:90px">型</th><th style="width:190px">既定値</th><th>説明</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code class="inline">-SelfTest</code></td>
+        <td>switch</td>
+        <td>オフ</td>
+        <td>動作確認用(GUIを表示せずサンプルデータでCSV出力経路を確認)。サンプルタスク3件で <code class="inline">sample-taskmemo.csv</code> を生成し、BOM・行構造・内容の往復一致を検証して結果を表示する。</td>
+      </tr>
+      <tr>
+        <td><code class="inline">-OutputFolder</code></td>
+        <td>string</td>
+        <td>スクリプト配置フォルダー</td>
+        <td>CSVの出力先フォルダー。GUIモードでは保存ダイアログの初期フォルダーとして使用。存在するフォルダーのみ指定可。</td>
+      </tr>
+      <tr>
+        <td><code class="inline">-IncludeGaps</code></td>
+        <td>switch</td>
+        <td>オフ</td>
+        <td>タスク間に空き時間がある場合、「(空き時間)」行をCSVに挿入する。</td>
+      </tr>
+      <tr>
+        <td><code class="inline">-Verbose</code></td>
+        <td>共通パラメータ</td>
+        <td>オフ</td>
+        <td>処理の詳細ログ(出力パス・行数など)をコンソールに表示する。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>コマンドラインからの実行方法</h3>
+  <p>通常起動(GUI表示):</p>
+  <pre class="code">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\TaskMemoTool.ps1</pre>
+  <p>空き時間の行を含めて出力し、保存ダイアログの初期フォルダーを指定して起動:</p>
+  <pre class="code">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\TaskMemoTool.ps1 -IncludeGaps -OutputFolder 'C:\Work'</pre>
+  <p>動作確認(GUI非表示・詳細ログ付き):</p>
+  <pre class="code">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\TaskMemoTool.ps1 -SelfTest -Verbose</pre>
+  <p>PowerShell 7 で実行する場合は <code class="inline">powershell.exe</code> を <code class="inline">pwsh</code> に読み替えてください。</p>
+
+  <h3>ヘルプの参照</h3>
+  <pre class="code">Get-Help .\TaskMemoTool.ps1 -Full</pre>
+</section>
+
+<footer>タスクメモ管理ツール 操作説明書</footer>
+
+</div>
+</body>
+</html>

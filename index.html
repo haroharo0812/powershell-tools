@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShellツール集 — 目次</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI","Yu Gothic UI",Meiryo,sans-serif; background: #f5f7fa; color: #2b3440; line-height: 1.8; }
+  header { background: #0f4c81; color: #fff; padding: 28px 24px; }
+  header h1 { font-size: 1.5rem; }
+  header p { opacity: .85; margin-top: 6px; font-size: .95rem; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,76,129,.10); padding: 20px 24px; margin-top: 20px; }
+  .card h2 { color: #0f4c81; font-size: 1.15rem; border-left: 5px solid #0f4c81; padding-left: 10px; margin-bottom: 10px; }
+  .aud { display: inline-block; border-radius: 4px; padding: 2px 10px; font-size: .8rem; font-weight: bold; margin-left: 10px; vertical-align: middle; }
+  .aud-all { background: #e5f3e8; color: #1b7a35; }
+  .aud-admin { background: #fdeaea; color: #b02a2a; }
+  ul.links { list-style: none; margin-top: 10px; }
+  ul.links li { margin: 6px 0; padding-left: 1.2em; text-indent: -1.2em; }
+  ul.links li::before { content: "▶ "; color: #0f4c81; font-size: .8em; }
+  a { color: #0b62a4; }
+  .tag { display: inline-block; background: #e3edf6; color: #0f4c81; border-radius: 4px; padding: 1px 8px; font-size: .78rem; margin-left: 6px; vertical-align: middle; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: .9rem; }
+  th { background: #0f4c81; color: #fff; padding: 8px 10px; text-align: left; }
+  td { border: 1px solid #d5dde5; padding: 8px 10px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f0f4f8; }
+  code { font-family: Consolas, "Courier New", monospace; background: #1e2a38; color: #e8edf3; padding: 2px 8px; border-radius: 4px; font-size: .85rem; }
+  .note { background: #fff8e6; border-left: 5px solid #e0a800; padding: 12px 16px; border-radius: 6px; margin-top: 20px; font-size: .92rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PowerShellツール集</h1>
+  <p>GUIアプリケーション形式のPowerShellツール3本（2026-08-30版 / Windows PowerShell 5.1・PowerShell 7 両対応）</p>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <h2>PC診断ツール<span class="aud aud-all">一般利用者に配布可</span></h2>
+    <p>「PCが遅い」など原因不明のトラブル時に、そのPCで実行するGUIツール。19項目（CPU・メモリ・ディスク・バッテリー劣化・BIOS/UEFI設定・デバイスドライバー・イベントログ・スタートアップ・Windows Update ほか）を診断し、OK/注意/警告の判定と改善のヒントを色分けHTMLレポートに出力します。<strong>1ファイルを渡すだけで動作</strong>（追加インストール不要・管理者権限不要・PCの設定は変更せず読み取りのみ）。実行中は進捗ログが画面に流れ、完了後はワンクリックでレポートを開けます。</p>
+    <ul class="links">
+      <li><a href="pc-diagnostic-tool/manual.html">操作説明書（manual.html）</a><span class="tag">一般利用者向けの平易な記述</span></li>
+      <li><a href="pc-diagnostic-tool/PcDiagnosticTool.ps1">PcDiagnosticTool.ps1</a><span class="tag">本体（この1ファイルを配布）</span></li>
+    </ul>
+    <p style="margin-top:8px">起動: <code>powershell -ExecutionPolicy Bypass -File .\PcDiagnosticTool.ps1</code>（引数なしでGUIが開きます）</p>
+  </div>
+
+  <div class="card">
+    <h2>Entra ID情報収集ツール<span class="aud aud-admin">管理者用</span></h2>
+    <p>グローバル閲覧者（Global Reader）以上のロールを持つ管理者向けのGUIツール。Entra IDで確認可能な13カテゴリ（組織・ユーザー・グループ・ライセンス・ロール割当・アプリ・デバイス・条件付きアクセス・監査ログ ほか）をMicrosoft Graph経由で取得し、テキストとWordのレポートを作成します。<strong>デモモード</strong>でテナントに接続せずサンプルデータで動作確認できます。</p>
+    <ul class="links">
+      <li><a href="entra-report-tool/manual.html">操作説明書（manual.html）</a><span class="tag">ロール要件・同意・モジュール導入を記載</span></li>
+      <li><a href="entra-report-tool/EntraReportTool.ps1">EntraReportTool.ps1</a><span class="tag">本体</span></li>
+      <li><a href="entra-report-tool/sample-entra-report.txt">sample-entra-report.txt</a> / <a href="entra-report-tool/sample-entra-report.docx">sample-entra-report.docx</a><span class="tag">出力見本（デモモード）</span></li>
+    </ul>
+    <p style="margin-top:8px">起動: <code>powershell -ExecutionPolicy Bypass -File .\EntraReportTool.ps1</code></p>
+  </div>
+
+  <div class="card">
+    <h2>タスクメモ管理<span class="aud aud-all">どなたでも</span></h2>
+    <p>今日のタスクをメモとして登録・管理するGUIツール。タスク名・開始/終了時刻・優先度・分類・メモを入力して一覧化し、時刻順のタスクメモ一覧CSV（UTF-8 BOM付き＝Excelでダブルクリックしても文字化けしない）を出力します。入力チェック（必須・時刻整合・時間帯重複の警告）と件数/合計所要時間の常時表示付き。</p>
+    <ul class="links">
+      <li><a href="task-memo-tool/manual.html">操作説明書（manual.html）</a></li>
+      <li><a href="task-memo-tool/TaskMemoTool.ps1">TaskMemoTool.ps1</a><span class="tag">本体</span></li>
+      <li><a href="task-memo-tool/sample-taskmemo.csv">sample-taskmemo.csv</a><span class="tag">出力見本</span></li>
+    </ul>
+    <p style="margin-top:8px">起動: <code>powershell -ExecutionPolicy Bypass -File .\TaskMemoTool.ps1</code></p>
+  </div>
+
+  <div class="card">
+    <h2>動作環境</h2>
+    <table>
+      <tr><th>項目</th><th>PC診断ツール</th><th>Entra ID情報収集ツール</th><th>タスクメモ管理</th></tr>
+      <tr><td>OS / PowerShell</td><td colspan="3">Windows 10 / 11、Windows PowerShell 5.1（標準搭載）または PowerShell 7</td></tr>
+      <tr><td>権限</td><td>一般ユーザーで可</td><td>Global Reader以上のロール</td><td>一般ユーザーで可</td></tr>
+      <tr><td>追加モジュール</td><td>不要</td><td>Microsoft Graph PowerShell SDK（サブモジュール7本・ツールから自動導入可。デモモードは不要）</td><td>不要</td></tr>
+      <tr><td>Microsoft Word</td><td>不要</td><td>Wordレポート生成に使用（未導入時はテキストのみ出力）</td><td>不要</td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>注意:</strong> .ps1はすべてUTF-8（BOM付き）で保存されています。編集して保存し直す場合もBOM付きを維持してください（BOM無しにするとWindows PowerShell 5.1で日本語が文字化けし、正常に動作しなくなります）。詳細は各操作説明書の「よくあるエラーと対処」を参照。
+  </div>
+
+</div>
+</body>
+</html>
