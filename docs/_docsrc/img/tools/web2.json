@@ -1,0 +1,7 @@
+{"out": "C:/Users/HideoA/AppData/Local/Temp/claude/C--Users-HideoA-Desktop-Calude--claude-worktrees-create-documentation-specs-69ef8e/9eae0c52-1f28-4888-8f77-3e0b5abc88b3/scratchpad/pst/img", "width": 1200, "height": 900, "steps": [
+ {"goto": "file:///C:/PSToolsDemo/pcdiag/PC診断レポート_20261025_155311.html"}, {"wait": 800},
+ {"eval": "document.body.innerHTML = document.body.innerHTML.replace(/WIN-H8TR64FP7LR/g,'(コンピューター名)').replace(/HideoA/g,'(ユーザー名)')"},
+ {"shot": "r04a_item1", "selector": "#item-1"},
+ {"shot": "r04b_item5", "selector": "#item-5"},
+ {"shot": "r04c_item16", "selector": "#item-16"}
+]}

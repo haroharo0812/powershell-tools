@@ -1,0 +1,4 @@
+{"out": "C:/Users/HideoA/AppData/Local/Temp/claude/C--Users-HideoA-Desktop-Calude--claude-worktrees-create-documentation-specs-69ef8e/9eae0c52-1f28-4888-8f77-3e0b5abc88b3/scratchpad/pst/img", "width": 1200, "height": 900, "steps": [
+ {"goto": "file:///C:/Users/HideoA/AppData/Local/Temp/claude/C--Users-HideoA-Desktop-Calude--claude-worktrees-create-documentation-specs-69ef8e/9eae0c52-1f28-4888-8f77-3e0b5abc88b3/scratchpad/pst/txt.html"}, {"wait": 500},
+ {"shot": "x01_txt1", "selector": "#tx1"}, {"shot": "x02_txt2", "selector": "#tx2"}, {"shot": "x03_txt3", "selector": "#tx3"}, {"shot": "x04_txt4", "selector": "#tx4"}
+]}

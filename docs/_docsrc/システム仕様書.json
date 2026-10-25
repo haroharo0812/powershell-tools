@@ -1,0 +1,429 @@
+{
+  "system": "PowerShell ツール集 (PC 診断 / Entra ID 情報収集 / タスクメモ管理)",
+  "doc": "システム仕様書",
+  "subtitle": "GUI 形式の PowerShell ツール 3 本 (PcDiagnosticTool.ps1 / EntraReportTool.ps1 / TaskMemoTool.ps1) の仕様",
+  "out": "../システム仕様書.pdf",
+  "cover": [["版数", "第 1.0 版"], ["発行日", "2026-10-25"], ["対象", "powershell-tools (2026-08-30 版。PcDiagnosticTool.ps1 2,749 行 / EntraReportTool.ps1 2,004 行 / TaskMemoTool.ps1 859 行)"], ["動作環境", "Windows 10 / 11、Windows PowerShell 5.1 / PowerShell 7"]],
+  "history": [["第 1.0 版", "2026-10-25", "初版"]],
+  "chapters": [
+    {"title": "システム概要", "sections": [
+      {"title": "目的と対象業務", "blocks": [
+        {"items": [
+          ["PC 診断ツール", "PC の動作不良の問い合わせで、原因の手がかりを利用者自身の PC から集める。19 項目を読み取り専用で診断し、判定と改善のヒント付きの HTML レポートを作る。"],
+          ["Entra ID 情報収集ツール", "Entra ID テナントの構成 (組織・ドメイン・ユーザー・グループ・ライセンス・ロール・アプリ・デバイス・条件付きアクセス・ログ) を棚卸しする。Microsoft Graph で読み取り、テキストと Word のレポートを作る。"],
+          ["タスクメモ管理ツール", "当日のタスクを画面で登録し、Excel で開ける CSV にまとめる。"]
+        ], "head": "ツール"}
+      ]},
+      {"title": "利用者", "blocks": [
+        {"items": [
+          ["PC 診断ツール", "一般利用者 (配布先)。管理者権限は不要。"],
+          ["Entra ID 情報収集ツール", "管理者。グローバル閲覧者 (Global Reader) 以上のディレクトリロールを持つアカウント。"],
+          ["タスクメモ管理ツール", "誰でも。"]
+        ], "head": "ツール"}
+      ]},
+      {"title": "範囲", "blocks": [
+        {"h3": "対象"},
+        {"ul": ["3 本のスクリプトの GUI とエンジン (画面なしの処理) / SelfTest", "レポート・CSV の出力", "同梱の操作説明書・目次・出力見本 (内容の説明は機能説明書の付録 A)"]},
+        {"h3": "対象外"},
+        {"ul": ["PC の設定変更・修復 (PC 診断は読み取りのみ)", "Entra ID テナントへの書き込み (収集はすべて読み取り)", "タスクの保存・読み込み (タスクメモは画面を閉じると消える。CSV の読み込み機能は無い)", "診断結果やレポートの送信 (ネットワークへの送信は Entra の Microsoft Graph 呼び出しのみ)"]}
+      ]},
+      {"title": "前提", "blocks": [
+        {"ul": [
+          "スクリプトは UTF-8 (BOM 付き) で保存されていること。",
+          "実行時は -ExecutionPolicy Bypass を付ける (組織のポリシーでスクリプトが禁止されている環境では動かない)。",
+          "Entra ID の本番収集は Microsoft Graph PowerShell SDK が導入済み (または自動導入を指定) で、ブラウザーで対話サインインできること。本番収集は作成時点で実テナント未検証 (ユーザーの記録による。本書作成時も未実施)。",
+          "Word レポートは Microsoft Word が入っている PC でのみ作られる。"
+        ]}
+      ]}
+    ]},
+    {"title": "システム構成", "sections": [
+      {"title": "構成図", "blocks": [
+        {"diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='680' height='300' viewBox='0 0 680 300' font-family='Yu Gothic UI, Meiryo, sans-serif' font-size='12'><defs><marker id='a' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#52606d'/></marker></defs><rect x='10' y='10' width='470' height='280' rx='8' fill='#f7f9fb' stroke='#9aa5b1'/><text x='22' y='30' fill='#52606d'>Windows PC (PowerShell 5.1 / 7)</text><rect x='30' y='45' width='150' height='70' rx='6' fill='#e8eef7' stroke='#4a6fa5'/><text x='105' y='68' text-anchor='middle' font-weight='bold'>GUI プロセス</text><text x='105' y='86' text-anchor='middle'>WinForms 画面</text><text x='105' y='104' text-anchor='middle'>タイマー 500ms</text><rect x='250' y='45' width='210' height='70' rx='6' fill='#e8eef7' stroke='#4a6fa5'/><text x='355' y='68' text-anchor='middle' font-weight='bold'>エンジン プロセス (非表示)</text><text x='355' y='86' text-anchor='middle'>同じ .ps1 を -Run… で起動</text><text x='355' y='104' text-anchor='middle'>診断 / 収集 → レポート</text><line x1='180' y1='70' x2='248' y2='70' stroke='#52606d' marker-end='url(#a)'/><text x='214' y='63' text-anchor='middle' font-size='10'>起動</text><rect x='250' y='135' width='210' height='34' rx='4' fill='#fff' stroke='#9aa5b1'/><text x='355' y='157' text-anchor='middle'>%TEMP% の進捗ログ (追記)</text><line x1='300' y1='115' x2='300' y2='133' stroke='#52606d' marker-end='url(#a)'/><line x1='250' y1='152' x2='120' y2='152' stroke='#52606d'/><line x1='120' y1='152' x2='120' y2='117' stroke='#52606d' marker-end='url(#a)'/><text x='185' y='146' text-anchor='middle' font-size='10'>共有読み取り</text><rect x='30' y='190' width='130' height='40' rx='4' fill='#fff' stroke='#9aa5b1'/><text x='95' y='214' text-anchor='middle'>WMI/CIM・レジストリ</text><rect x='170' y='190' width='120' height='40' rx='4' fill='#fff' stroke='#9aa5b1'/><text x='230' y='214' text-anchor='middle'>イベントログ等</text><rect x='300' y='190' width='160' height='40' rx='4' fill='#fff' stroke='#9aa5b1'/><text x='380' y='208' text-anchor='middle'>出力フォルダー</text><text x='380' y='224' text-anchor='middle' font-size='10'>HTML / txt / docx / csv</text><rect x='30' y='245' width='160' height='34' rx='4' fill='#e8f3ee' stroke='#3d8a6a'/><text x='110' y='267' text-anchor='middle'>タスクメモ (単一プロセス)</text><rect x='510' y='45' width='160' height='70' rx='6' fill='#fff8e1' stroke='#d9a400'/><text x='590' y='70' text-anchor='middle' font-weight='bold'>Microsoft Graph</text><text x='590' y='90' text-anchor='middle'>Entra ID (読み取り)</text><line x1='460' y1='80' x2='508' y2='80' stroke='#52606d' marker-end='url(#a)'/><rect x='510' y='135' width='160' height='45' rx='6' fill='#fff' stroke='#9aa5b1'/><text x='590' y='155' text-anchor='middle'>PowerShell Gallery</text><text x='590' y='172' text-anchor='middle' font-size='10'>(自動導入時のみ)</text><rect x='510' y='195' width='160' height='45' rx='6' fill='#fff' stroke='#9aa5b1'/><text x='590' y='215' text-anchor='middle'>Microsoft Word (COM)</text><text x='590' y='232' text-anchor='middle' font-size='10'>(docx 作成)</text></svg>", "cap": "システム構成", "desc": "PC 診断と Entra ID 情報収集は、GUI プロセスが同じスクリプトをエンジンモードで非表示の別プロセスとして起動し、進捗を一時ログファイル経由で受け取る。Entra は Microsoft Graph・PowerShell Gallery・Word COM を使う。タスクメモ管理は 1 プロセスで完結する。"}
+      ]},
+      {"title": "技術スタック", "blocks": [
+        {"table": {"head": ["区分", "内容"], "widths": ["40mm", ""], "rows": [
+          ["言語", "PowerShell (Windows PowerShell 5.1 / PowerShell 7 両対応。PowerShell クラス構文はタスクメモの TaskItem で使用)"],
+          ["画面", "System.Windows.Forms / System.Drawing (EnableVisualStyles)"],
+          ["PC の情報取得", "CIM (Win32_OperatingSystem・Win32_Processor・Win32_LogicalDisk・Win32_Service・Win32_StartupCommand・Win32_Battery・Win32_BIOS・Win32_PnPEntity・Win32_PnPSignedDriver・Win32_DiskDrive・Win32_PageFileUsage・Win32_ComputerSystem・ROOT\\WMI のバッテリー・Win32_Tpm・メーカー別 BIOS 設定)、Get-Process、Get-PhysicalDisk、Get-WinEvent、Get-HotFix、Get-MpComputerStatus、Get-NetAdapter・Get-NetIPConfiguration・Test-Connection・Resolve-DnsName、レジストリ、powercfg"],
+          ["Entra の情報取得", "Microsoft Graph PowerShell SDK (Microsoft.Graph.Authentication / Users / Groups / Applications / Identity.DirectoryManagement / Identity.SignIns / Reports)"],
+          ["Word 出力", "Word.Application (COM)。スタイルは言語に依存しない列挙値 (表題 -63、見出し 1 -2、見出し 2 -3、標準 -1)、保存形式 16 (.docx)"],
+          ["ファイル出力", "System.IO.File + UTF8Encoding($true) (BOM 付き UTF-8)"]
+        ]}}
+      ]},
+      {"title": "フォルダー構成", "blocks": [
+        {"code": "powershell-tools\\\n  index.html                         ツール集の目次\n  README.md\n  pc-diagnostic-tool\\\n    PcDiagnosticTool.ps1             PC 診断ツール本体 (1 ファイルで配布)\n    manual.html                      操作説明書 (一般利用者向け)\n    PC診断レポート_20260830_181556.html  出力見本\n  entra-report-tool\\\n    EntraReportTool.ps1              Entra ID 情報収集ツール本体\n    manual.html                      操作説明書 (管理者向け)\n    sample-entra-report.txt / .docx  出力見本 (デモモード)\n  task-memo-tool\\\n    TaskMemoTool.ps1                 タスクメモ管理ツール本体\n    manual.html                      操作説明書\n    sample-taskmemo.csv              出力見本 (SelfTest の出力)\n  docs\\                              本書と機能説明書 (PDF) と元データ"}
+      ]}
+    ]},
+    {"title": "機能仕様", "sections": [
+      {"title": "機能一覧", "blocks": [
+        {"table": {"head": ["機能 ID", "ツール", "機能名", "概要"], "widths": ["16mm", "20mm", "40mm", ""], "rows": [
+          ["P-01", "PC", "GUI 表示", "設定・実行・進捗・レポートを開くの単一画面"],
+          ["P-02", "PC", "エンジン起動と進捗監視", "自身を -RunPcDiagnosis で非表示起動し、500ms ごとに進捗ログを読む"],
+          ["P-03", "PC", "19 項目の診断", "実行計画表の順に診断関数を呼び、統一形式の結果を集める"],
+          ["P-04", "PC", "HTML レポート作成", "サマリー・対処・詳細・環境情報・免責の HTML を BOM 付き UTF-8 で保存"],
+          ["P-05", "PC", "レポートを開く", "既定のアプリ (ブラウザー) でレポートを開く"],
+          ["E-01", "Entra", "GUI 表示", "設定 (上限・出力先・デモ・自動導入)・実行・進捗・フォルダを開くの単一画面"],
+          ["E-02", "Entra", "エンジン起動と進捗監視", "自身を -RunEntraReport で非表示起動し、進捗ログを読む"],
+          ["E-03", "Entra", "モジュール確認・自動導入", "必要な 7 モジュールの有無を確かめ、指定時は CurrentUser に導入"],
+          ["E-04", "Entra", "Graph 接続・切断", "4 つの読み取りスコープで対話サインインし、終了時に必ず切断"],
+          ["E-05", "Entra", "15 セクションの収集", "本番またはデモの収集関数を順に呼び、統一形式のセクションを作る"],
+          ["E-06", "Entra", "テキストレポート作成", "桁揃えの表を BOM 付き UTF-8 で保存"],
+          ["E-07", "Entra", "Word レポート作成", "Word COM で表紙・見出し・表の docx を作る (Word が無ければスキップ)"],
+          ["T-01", "タスク", "タスク登録", "入力の検証・重複確認の後、一覧に追加し開始時刻順に並べる"],
+          ["T-02", "タスク", "削除・クリア", "選択行の削除、全件の削除 (確認付き)"],
+          ["T-03", "タスク", "CSV 出力", "保存ダイアログで選んだファイルにタスクメモ CSV を書く"],
+          ["T-04", "タスク", "SelfTest", "サンプル 3 件で CSV を作り、6 項目を検証する"]
+        ]}}
+      ]},
+      {"title": "P-02～P-04 PC 診断の処理", "blocks": [
+        {"table": {"head": ["区分", "内容"], "widths": ["22mm", ""], "rows": [
+          ["入力", "GUI: イベントログ調査日数 (1～30)・上位プロセス表示数 (1～20)・出力先フォルダ。エンジン: -ReportPath・-EventLogDays・-TopProcessCount・-LogFile。"],
+          ["処理", "GUI は出力先を確かめ (無ければ作成)、レポートのパスを「出力先\\PC診断レポート_yyyyMMdd_HHmmss.html」に決め、%TEMP%\\PcDiagnosticTool_yyyyMMddHHmmssfff.log を進捗ログとして、自プロセスと同じ PowerShell ホスト (判別できなければ Windows PowerShell) でエンジンを非表示起動する。エンジンは管理者権限の有無を記録し、19 項目を順に実行し (例外は取得不可として継続)、実行環境情報を付けてレポートを作る。"],
+          ["出力", "HTML レポート、進捗ログ (完了後に GUI が削除)、終了コード (0: 成功 / 1: レポート作成失敗)。"],
+          ["例外", "出力先が空・作成不可 → メッセージを出して実行しない。エンジンの終了コードが 0 以外 → 状態「エラー」。"]
+        ]}}
+      ]},
+      {"title": "E-02～E-07 Entra ID 情報収集の処理", "blocks": [
+        {"table": {"head": ["区分", "内容"], "widths": ["22mm", ""], "rows": [
+          ["入力", "GUI: 取得上限 (1～999)・出力先・デモモード・自動導入。エンジン: -OutputFolder・-MaxItems・-DemoMode・-InstallModules・-LogFile。"],
+          ["処理", "出力先を確定 (空ならツールのフォルダー、無ければ作成、絶対パスに変換)。本番モードはモジュールを確かめ (不足時は自動導入するか、導入コマンドを出して終了)、Graph に接続する。15 個の収集関数 (本番かデモ) を順に呼ぶ。各関数は失敗時に「取得不可(短いエラー文)」のセクションを返す。テキストレポートを作り、Word レポートを試みる。finally で接続していれば切断する。"],
+          ["出力", "出力先\\Entra情報レポート_yyyyMMdd_HHmmss.txt と .docx、進捗ログ、終了コード (0: テキストまで作成 / 1: それ以外)。"],
+          ["例外", "接続失敗・出力先作成失敗など → 「エラー: 実行を継続できませんでした」で終了コード 1。Word が無い・Word で例外 → Word だけスキップしてテキストは残す。"]
+        ]}}
+      ]},
+      {"title": "T-01～T-04 タスクメモの処理", "blocks": [
+        {"table": {"head": ["区分", "内容"], "widths": ["22mm", ""], "rows": [
+          ["入力", "タスク名・開始・終了 (HH:mm、30 分刻み)・優先度・分類・メモ。起動引数 -OutputFolder・-IncludeGaps・-SelfTest。"],
+          ["処理", "New-TaskItem で TaskItem を作る (優先度は 高/中/低 以外を「中」に、空の分類を「その他」に、タスク名の前後空白を除去、時刻は InvariantCulture で当日の日時に変換)。Validate() で検証し、OverlapsWith() で既存と重なるものを探して確認する。追加後は開始時刻順に並べ替えて一覧とステータスバーを描き直す。CSV 出力は New-TaskMemoCsvContent で行を組み立て、Export-TaskMemoCsv で書く。"],
+          ["出力", "CSV ファイル (UTF-8 BOM 付き)。SelfTest は出力先\\sample-taskmemo.csv と検証結果の表示。"],
+          ["例外", "検証エラー・重複・対象なしはメッセージ。書き込み失敗は「CSV出力に失敗しました」。SelfTest の検証失敗は例外 (終了コード 1)。"]
+        ]}}
+      ]}
+    ]},
+    {"title": "画面仕様", "sections": [
+      {"title": "画面一覧", "blocks": [
+        {"table": {"head": ["画面 ID", "ツール", "画面", "関数", "大きさ・形式"], "widths": ["16mm", "18mm", "40mm", "38mm", ""], "rows": [
+          ["G-P1", "PC", "PC診断ツール (メイン)", "New-MainWindow", "780×520、固定枠、最大化不可、Yu Gothic UI 9pt"],
+          ["G-P2", "PC", "フォルダー選択", "Select-OutputFolder", "FolderBrowserDialog"],
+          ["G-E1", "Entra", "Entra ID情報収集ツール (メイン)", "New-MainWindow", "固定枠、最大化不可"],
+          ["G-E2", "Entra", "フォルダー選択", "Select-OutputFolder", "FolderBrowserDialog"],
+          ["G-T1", "タスク", "タスクメモ管理 — yyyy/MM/dd(ddd)", "Show-TaskMemoForm", "クライアント 760×500、固定ダイアログ枠、Meiryo UI 9pt"],
+          ["G-T2", "タスク", "タスクメモCSVの保存先を選択", "BtnExport.Add_Click", "SaveFileDialog (CSV / すべて)、上書き確認あり"],
+          ["M-*", "各ツール", "メッセージボックス", "MessageBox::Show", "機能説明書 6 章のメッセージ一覧"]
+        ]}}
+      ]},
+      {"title": "画面遷移", "blocks": [
+        {"p": "3 本とも単一画面。PC 診断・Entra は 待機中 → (実行) → 実行中 → 完了 / エラー と状態が変わり、再度実行できる。実行中に閉じると中止の確認が出る。タスクメモは操作ごとにメッセージや保存ダイアログを出してメイン画面に戻る。"}
+      ]},
+      {"title": "入力項目の検証規則", "blocks": [
+        {"table": {"head": ["ツール", "項目", "規則"], "widths": ["18mm", "40mm", ""], "rows": [
+          ["PC", "イベントログ調査日数", "NumericUpDown 1～30 (エンジンの ValidateRange も 1～30)"],
+          ["PC", "上位プロセス表示数", "1～20"],
+          ["PC / Entra", "出力先フォルダ", "前後空白を除いて空なら警告。無ければ作成し、作成できなければエラー。末尾が \\ のパスは引数用に「.」を補う"],
+          ["Entra", "取得上限", "1～999"],
+          ["タスク", "タスク名", "必須 (空白のみ不可)、最大 100 文字"],
+          ["タスク", "開始・終了", "一覧から選択のみ。終了 > 開始"],
+          ["タスク", "優先度", "高 / 中 / 低 から選択"],
+          ["タスク", "分類", "任意の文字列 (空は「その他」)"],
+          ["タスク", "メモ", "最大 200 文字"],
+          ["タスク", "-OutputFolder", "存在するフォルダー (ValidateScript)"]
+        ]}}
+      ]}
+    ]},
+    {"title": "データ仕様", "sections": [
+      {"title": "データベース", "blocks": [
+        {"p": "データベースは使わない。永続化するのは出力ファイル (レポート・CSV) だけで、設定ファイルも無い。タスクメモの登録内容はメモリ上 ($script:TaskList) にのみ持つ。"}
+      ]},
+      {"title": "PC 診断の結果データ", "blocks": [
+        {"p": "全診断関数が New-DiagnosisResult で返す統一形式。"},
+        {"table": {"head": ["プロパティ", "型", "内容"], "widths": ["30mm", "22mm", ""], "rows": [
+          ["項目名", "string", "診断項目の名前"],
+          ["判定", "string", "OK / 注意 / 警告 / スキップ / 取得不可 / 対象外 (ValidateSet)"],
+          ["測定値", "string", "要約の値 (例: 使用率 18% (瞬間値))"],
+          ["判定理由", "string", "判定の根拠の文"],
+          ["改善のヒント", "string", "利用者向けの対処 (OK のときは空)"],
+          ["詳細", "object[]", "詳細表の行 (列は項目ごとに異なる PSCustomObject)"]
+        ]}}
+      ]},
+      {"title": "PC 診断レポート (HTML)", "blocks": [
+        {"table": {"head": ["部分", "内容"], "widths": ["40mm", ""], "rows": [
+          ["ファイル", "PC診断レポート_yyyyMMdd_HHmmss.html (UTF-8 BOM 付き、CSS 埋め込み、外部参照なし)"],
+          ["ヘッダー", "題名「PC簡易診断レポート」、コンピュータ名、実行日時"],
+          ["判定サマリー", "件数タイル (OK / 注意 / 警告 / 対象外・スキップ・取得不可) と、項目名 (詳細へのリンク)・判定・測定値・判定理由の表"],
+          ["改善できる可能性のある対処", "警告 → 注意の順に、判定札・項目名・改善のヒント"],
+          ["項目別詳細", "項目ごとに id=item-N のブロック。測定値・判定理由・改善のヒント (無ければ「(特になし)」) と詳細表"],
+          ["実行環境情報", "コンピュータ名・実行ユーザー・OS・PowerShell の版・管理者権限・診断開始日時・所要時間・集計期間・上位プロセス件数"],
+          ["免責事項", "簡易診断である旨"]
+        ]}},
+        {"p": "すべての値は制御文字 (タブ・改行・復帰を除く) を取り除いてから HTML エスケープする。判定の色は OK=ok、注意=caution、警告=warning、それ以外=na の CSS クラス。"}
+      ]},
+      {"title": "Entra のセクションデータ", "blocks": [
+        {"table": {"head": ["プロパティ", "型", "内容"], "widths": ["30mm", "22mm", ""], "rows": [
+          ["Title", "string", "セクション名 (例: 5. ライセンス状況)"],
+          ["Level", "int", "1=見出し 1、2=見出し 2 (3-2・7-2)"],
+          ["Columns", "string[]", "列名"],
+          ["Rows", "object[]", "行 (必ず配列)"],
+          ["Note", "string", "補足"],
+          ["Status", "string", "取得成功 / 取得不可(理由)"]
+        ]}}
+      ]},
+      {"title": "Entra のレポートファイル", "blocks": [
+        {"table": {"head": ["ファイル", "形式"], "widths": ["55mm", ""], "rows": [
+          ["Entra情報レポート_yyyyMMdd_HHmmss.txt", "UTF-8 BOM 付き。78 桁の = と - の枠で見出し (実行日時・テナント・実行モード・取得上限) を囲み、各セクションに「■ 題名」「状態」「補足」と表 (列区切り「 | 」、全角 2 桁換算で桁揃え、1 セル最大 42 桁で超過は「…」、データなしは「(データなし)」)。末尾に成功・取得不可のセクション数"],
+          ["Entra情報レポート_yyyyMMdd_HHmmss.docx", "表紙 (題名・実行日時・テナント・実行モード・対象ロール) の後に改ページ。セクションごとに見出し・状態・補足・表 (見出し行は濃紺 #0F4C81 に白の太字、本文 9pt、内容に合わせた列幅、最大 50 行)"]
+        ]}},
+        {"p": "セル値の整形: null と空白は「-」、真偽値は「はい / いいえ」、日時は「yyyy-MM-dd HH:mm」、改行は空白に置き換える。エラー文は 1 行にして 100 文字で切る。"}
+      ]},
+      {"title": "タスクメモのデータと CSV", "blocks": [
+        {"h3": "TaskItem クラス"},
+        {"table": {"head": ["メンバー", "型", "内容"], "widths": ["40mm", "22mm", ""], "rows": [
+          ["TaskName", "string", "タスク名 (必須)"], ["StartTime / EndTime", "datetime", "当日の日付 + HH:mm"],
+          ["Priority", "string", "高 / 中 / 低"], ["Category", "string", "分類"], ["Memo", "string", "メモ"],
+          ["GetDurationMinutes()", "int", "終了 − 開始 (分)"], ["Validate()", "string[]", "エラー文の配列 (空 = 正常)"],
+          ["OverlapsWith(other)", "bool", "開始 < 相手の終了 かつ 相手の開始 < 終了"], ["ToString()", "string", "HH:mm-HH:mm タスク名"]
+        ]}},
+        {"h3": "タスクメモ CSV"},
+        {"table": {"head": ["行", "内容"], "widths": ["30mm", ""], "rows": [
+          ["1 行目", "本日のタスクメモ,yyyy/MM/dd(ddd) (曜日は ja-JP で表示)"],
+          ["2 行目", "空行"],
+          ["3 行目", "No,開始,終了,所要(分),タスク名,優先度,分類,メモ"],
+          ["明細", "開始時刻順。No は 1 からの連番"],
+          ["空き時間 (-IncludeGaps 時)", "No 空,直前の終了,次の開始,空き分,(空き時間),,, (1 分以上の空きのみ。直前の終了は重なりがあっても最も遅い終了を使う)"],
+          ["末尾", "空行の後に 合計,,,合計分,件数: N件,,,"]
+        ]}},
+        {"p": "文字コードは UTF-8 (BOM 付き)、改行は CRLF (WriteAllLines)。値にカンマ・\"・改行を含むときだけ \" で囲み、\" は \"\" にする (RFC 4180)。"}
+      ]},
+      {"title": "一時ファイル", "blocks": [
+        {"table": {"head": ["ファイル", "作成", "削除"], "widths": ["70mm", "40mm", ""], "rows": [
+          ["%TEMP%\\PcDiagnosticTool_yyyyMMddHHmmssfff.log", "PC 診断の GUI 実行時", "完了検知時に GUI が削除"],
+          ["%TEMP%\\EntraReportTool_yyyyMMddHHmmssfff.log", "Entra の GUI 実行時", "完了検知時に GUI が削除"],
+          ["%TEMP%\\BatteryReport_yyyyMMddHHmmssfff.xml", "バッテリー搭載機で WMI から容量が取れないとき", "読み取り後に必ず削除"]
+        ]}},
+        {"p": "進捗ログは BOM なし UTF-8 で 1 行ずつ追記し (毎回開いて閉じる)、GUI は共有読み取りで前回位置以降だけを読む。"}
+      ]}
+    ]},
+    {"title": "外部インターフェース", "sections": [
+      {"title": "コマンドライン引数", "blocks": [
+        {"table": {"head": ["スクリプト", "引数", "既定値", "説明"], "widths": ["34mm", "34mm", "26mm", ""], "rows": [
+          ["PcDiagnosticTool.ps1", "(なし)", "―", "GUI を起動"],
+          ["PcDiagnosticTool.ps1", "-RunPcDiagnosis", "―", "エンジンモード (必須スイッチ)"],
+          ["PcDiagnosticTool.ps1", "-ReportPath", "ツールのフォルダー\\PC診断レポート_日時.html", "レポートの出力先"],
+          ["PcDiagnosticTool.ps1", "-EventLogDays", "7", "1～30"],
+          ["PcDiagnosticTool.ps1", "-TopProcessCount", "5", "1～20"],
+          ["PcDiagnosticTool.ps1", "-LogFile", "(なし)", "進捗ログの追記先"],
+          ["EntraReportTool.ps1", "(なし)", "―", "GUI を起動"],
+          ["EntraReportTool.ps1", "-RunEntraReport", "―", "エンジンモード (必須スイッチ)"],
+          ["EntraReportTool.ps1", "-OutputFolder", "ツールのフォルダー", "出力先 (無ければ作成)"],
+          ["EntraReportTool.ps1", "-MaxItems", "200", "1～999"],
+          ["EntraReportTool.ps1", "-DemoMode", "―", "接続せずサンプルデータ"],
+          ["EntraReportTool.ps1", "-InstallModules", "―", "不足モジュールを自動導入"],
+          ["EntraReportTool.ps1", "-LogFile", "(なし)", "進捗ログの追記先"],
+          ["TaskMemoTool.ps1", "-SelfTest", "―", "GUI を出さずに CSV 出力経路を検証"],
+          ["TaskMemoTool.ps1", "-OutputFolder", "ツールのフォルダー", "保存ダイアログの初期フォルダー / SelfTest の出力先"],
+          ["TaskMemoTool.ps1", "-IncludeGaps", "―", "CSV に空き時間の行を入れる"]
+        ]}},
+        {"p": "PC 診断と Entra はパラメーターセット (GUI / エンジン) で切り替える。エンジンの終了コードは 0 (成功) / 1 (失敗) で、GUI はこれで完了とエラーを判定する。"}
+      ]},
+      {"title": "Microsoft Graph", "blocks": [
+        {"table": {"head": ["セクション", "コマンドレット (主なもの)"], "widths": ["55mm", ""], "rows": [
+          ["組織情報", "Get-MgOrganization"],
+          ["ドメイン一覧", "Get-MgDomain -All"],
+          ["ユーザー概況", "Get-MgUser -Top 1 -CountVariable -ConsistencyLevel eventual (全体・accountEnabled eq true・userType eq 'Guest')"],
+          ["直近作成ユーザー", "Get-MgUser -Top 10 -Sort 'createdDateTime desc' -ConsistencyLevel eventual"],
+          ["グループ概況", "Get-MgGroup -CountVariable (全体・securityEnabled・Unified・DynamicMembership)"],
+          ["ライセンス状況", "Get-MgSubscribedSku"],
+          ["ディレクトリロール", "Get-MgDirectoryRole -All、Get-MgDirectoryRoleMember -All"],
+          ["アプリ/サービスプリンシパル", "Get-MgApplication / Get-MgServicePrincipal -CountVariable"],
+          ["直近作成アプリ", "Get-MgApplication (作成日時の降順 上位 10 件)"],
+          ["デバイス概況", "Get-MgDevice -CountVariable、Get-MgDevice -Top <上限> -Property operatingSystem"],
+          ["条件付きアクセス", "Get-MgIdentityConditionalAccessPolicy -All"],
+          ["ネームドロケーション", "Get-MgIdentityConditionalAccessNamedLocation -All"],
+          ["セキュリティの既定値", "Get-MgPolicyIdentitySecurityDefaultEnforcementPolicy"],
+          ["ディレクトリ監査ログ", "Get-MgAuditLogDirectoryAudit -Top <上限>"],
+          ["サインインログ", "Get-MgAuditLogSignIn -Top <上限> (Entra ID P1 以上が必要)"]
+        ]}},
+        {"p": "接続: Connect-MgGraph -Scopes Directory.Read.All, Policy.Read.All, AuditLog.Read.All, Organization.Read.All -NoWelcome (委任・対話サインイン)。実際に取得できる範囲はサインインしたユーザーのロールで決まる。終了時に Disconnect-MgGraph。"}
+      ]},
+      {"title": "その他の外部接続", "blocks": [
+        {"ul": [
+          "PowerShell Gallery: Entra の自動導入指定時のみ Install-Module -Scope CurrentUser -Repository PSGallery -Force。",
+          "ネットワーク診断: 既定ゲートウェイへの ping 1 回と、example.com の DNS 名前解決 (A レコード)。",
+          "Word: New-Object -ComObject Word.Application (非表示・確認ダイアログなし)。",
+          "既定アプリ: PC 診断の「レポートを開く」、Entra の「出力フォルダを開く」は Start-Process でファイル/フォルダーを開く。"
+        ]}
+      ]}
+    ]},
+    {"title": "処理仕様", "sections": [
+      {"title": "GUI とエンジンの実行モデル", "blocks": [
+        {"ul": [
+          "GUI スレッドで重い処理をすると画面が応答しなくなるため、GUI は自分自身 ($PSCommandPath) を -NoProfile -ExecutionPolicy Bypass -File でエンジンモードとして非表示起動する。",
+          "ホスト実行ファイルは自プロセスのもの (powershell.exe / pwsh.exe)。それ以外のホストの場合は %SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe を使う。",
+          "Windows フォームのタイマー (500ms) で進捗ログの追記分を読み、プロセスの終了を検知したら最後にもう一度読んでから終了コードで完了/エラーを表示し、一時ログを削除する。",
+          "実行中に閉じる場合は確認し、はいならエンジンのプロセスを Kill する。"
+        ]}
+      ]},
+      {"title": "PC 診断の判定規則", "blocks": [
+        {"table": {"head": ["項目", "判定規則"], "widths": ["40mm", ""], "rows": [
+          ["1 OS基本情報", "起動からの経過日数 (切り捨て) が 30 以上=警告、7 以上=注意、それ以外 OK"],
+          ["2 再起動保留", "CBS\\RebootPending か WindowsUpdate\\Auto Update\\RebootRequired のキーがあれば注意。PendingFileRenameOperations のみは OK"],
+          ["3 CPU負荷", "Win32_Processor.LoadPercentage の平均が 90 以上=警告、70 以上=注意。取れなければ取得不可。上位は累積 CPU 時間順"],
+          ["4 メモリ", "(総 − 空き) / 総 が 90% 以上=警告、80% 以上=注意。上位はワーキングセット順"],
+          ["5 ディスク空き", "DriveType=3 の各ドライブの空き率が 10% 未満=警告、20% 未満=注意 (最も悪い判定)"],
+          ["6 物理ディスク", "HealthStatus が Healthy / 正常 以外があれば警告。HDD があれば SSD 化のヒント。コマンド失敗・0 台はスキップ"],
+          ["7 スタートアップ", "Win32_StartupCommand と HKLM/HKLM(32bit)/HKCU の Run キーを合わせ、名前の重複を除いて 15 件以上=注意"],
+          ["8 自動開始サービス", "StartMode=Auto かつ実行中でない (遅延開始を除く) が 0 件・1～2 件=OK、3 件以上=注意"],
+          ["9 システムログ", "直近 N 日の Level 1・2 (最大 300 件)。ストレージ系 (disk/Ntfs/volmgr/storahci/stornvme/storport の ID 7・51・129・153) か WHEA-Logger があれば警告、Kernel-Power 41 があれば注意、それ以外で 30 件以上=注意"],
+          ["10 アプリログ", "直近 N 日の Level 1・2 (最大 300 件)。Application Error ID 1000 (クラッシュ) が 15 件以上=警告、5 件以上=注意、それ以外で 30 件以上=注意"],
+          ["11 Windows Update", "Get-HotFix の最新の適用日から 90 日以上=注意。日付付きの履歴が無ければ取得不可"],
+          ["12 Defender", "コマンドが無ければスキップ。リアルタイム保護が無効=警告。フル/クイックスキャン実行中の推定か定義の経過日数 > 7 で注意"],
+          ["13 ネットワーク", "Up のアダプタ 0 件=警告 (即時)。既定ゲートウェイ未設定=警告、ping 応答なし=注意、DNS 失敗=警告。プロキシ設定は表示のみ"],
+          ["14 電源プラン", "powercfg /getactivescheme の GUID が省電力 (a1841308-…) なら注意。バランス・高パフォーマンス・究極・不明は OK"],
+          ["15 バッテリー", "Win32_Battery が無ければ対象外。設計容量と満充電容量を ROOT\\WMI (取れなければ powercfg /batteryreport の XML) から合算し、維持率が 60% 未満=警告、80% 未満=注意。容量が取れなければ取得不可"],
+          ["16 BIOS/UEFI", "BIOS のリリースから 5 年超=注意、UEFI (PEFirmwareType=2 か SecureBoot\\State キーあり) でセキュアブート無効=注意。仮想化支援・Hypervisor・TPM は表示のみ。Lenovo / HP / Dell の WMI があれば BIOS 設定を最大 40 行表示"],
+          ["17 ドライバー", "ConfigManagerErrorCode≠0 のデバイス (22=無効化は参考表示のみ) があれば注意。問題デバイスが無く GPU ドライバーの日付が 5 年超なら注意。ドライバーは DISPLAY・NET・HDC・SCSIADAPTER・MEDIA を 1 回の WQL で取得 (クラスごと最大 8 行)"],
+          ["18 TEMP", "%TEMP% 配下の全ファイル合計が 1GB 以上=注意。大きい順に 5 件表示"],
+          ["19 ページファイル", "ページファイルが無ければ注意。いずれかの使用率 (CurrentUsage / AllocatedBaseSize) が 80% 以上で注意"]
+        ]}},
+        {"p": "複数の確認を持つ項目は Get-WorseJudgment (OK < 注意 < 警告) で悪い方を採る。"}
+      ]},
+      {"title": "Entra の収集規則", "blocks": [
+        {"ul": [
+          "件数系 (ユーザー・グループ・アプリ・デバイス) は -Top 1 -CountVariable -ConsistencyLevel eventual で件数だけを取得する。",
+          "ディレクトリロールは一度でも有効化されたロールだけが返る (補足に記載)。メンバーは表示名 (無ければオブジェクト ID) の最大 5 名を「、」でつなぎ、6 名以上なら「ほか」を付ける。個別のメンバー取得に失敗したロールは 0 名として扱う。",
+          "デバイスの OS 別台数は取得上限の範囲での集計 (補足に総数と上限を記載)。",
+          "デモモードの関数は同じ形のセクションを固定のサンプルデータ (Contoso Demo Corporation) で返す。"
+        ]}
+      ]},
+      {"title": "タスクメモの規則", "blocks": [
+        {"ul": [
+          "時刻の選択肢は 00:00～23:30 の 48 個。開始の初期値は現在時刻を含む 30 分枠、終了はその 2 枠後 (23:30 を超えないよう調整)。",
+          "重複判定は端が接するだけなら重複としない。重複していても確認ではいを押せば登録できる。",
+          "一覧の行番号と内部リストの添字が一致するよう、常に開始時刻順で描き直す。",
+          "合計所要時間は登録タスクの所要時間の和 (重複分も二重に数える)。"
+        ]}
+      ]},
+      {"title": "SelfTest の検証項目", "blocks": [
+        {"table": {"head": ["No", "検証", "合格条件"], "widths": ["10mm", "40mm", ""], "rows": [
+          ["1", "BOM", "先頭 3 バイトが EF BB BF"],
+          ["2", "行構造", "全 8 行 (-IncludeGaps 時は 8 行以上)"],
+          ["3", "タイトル行", "1 行目が「本日のタスクメモ,」で始まる"],
+          ["4", "ヘッダー行", "3 行目が No,開始,終了,所要(分),タスク名,優先度,分類,メモ"],
+          ["5", "タスク名の往復一致", "読み直したタスク名の並びがサンプルと一致"],
+          ["6", "メモの往復一致", "カンマ入り・\" 入りのメモが元と一致"]
+        ]}}
+      ]}
+    ]},
+    {"title": "非機能", "sections": [
+      {"title": "性能", "blocks": [
+        {"ul": [
+          "PC 診断は撮影環境で 134.4 秒 (19 項目)。ドライバー一覧は 1 回の WQL にまとめて取得時間を抑えている (コードの注記ではクラスごとの 5 回で約 10 秒かかるため)。",
+          "Entra のデモモードは収集が 1 秒未満、Word 作成が撮影環境で約 1 分 40 秒 (COM で 1 セルずつ書くため)。Word の表を 50 行までに制限している。",
+          "GUI は別プロセスで処理するため、実行中も応答する。"
+        ]}
+      ]},
+      {"title": "セキュリティ", "blocks": [
+        {"ul": [
+          "PC 診断は読み取りのみで設定を変えない。管理者権限は要らない。レポートにはコンピューター名・ユーザー名・プロセス名・スタートアップ・ネットワーク設定などが含まれるため、渡す相手に注意する。",
+          "Entra は読み取りスコープのみを要求し、テナントを変更しない。資格情報はスクリプトに持たず、Microsoft Graph の対話サインインに任せる。終了時に必ず切断する。",
+          "Word の自動操作で作った docx には Office のユーザー名が作成者として記録される。",
+          "-ExecutionPolicy Bypass はその実行のプロセスにだけ効く。",
+          "HTML レポートの値はエスケープして出す。"
+        ]}
+      ]},
+      {"title": "ログ・エラー処理", "blocks": [
+        {"ul": [
+          "エンジンの進捗は [HH:mm:ss] 付きでコンソールと -LogFile に出す。ログ追記の失敗は Verbose に出して続行する。",
+          "PC 診断・Entra は項目・セクション単位で例外を捕まえ、取得不可として全体を続ける。",
+          "Word COM は finally で Close → Quit → ReleaseComObject → GC を行い、WINWORD.EXE を残さない。",
+          "タスクメモは例外をメッセージボックスで表示する。SelfTest は失敗時に例外を投げる。"
+        ]}
+      ]}
+    ]},
+    {"title": "設定", "sections": [
+      {"title": "設定項目", "blocks": [
+        {"p": "設定ファイルは無い。実行時の設定は画面の入力または引数だけで、保存されない (毎回既定値で起動する)。スクリプト内の主な定数を次に示す。"},
+        {"table": {"head": ["ツール", "定数", "値"], "widths": ["20mm", "70mm", ""], "rows": [
+          ["PC", "イベントログの最大取得件数 (MaxEvents)", "300"],
+          ["PC", "BIOS 設定一覧の最大表示行数", "40"],
+          ["PC", "ドライバーのクラスごとの最大表示行数", "8"],
+          ["PC / Entra", "進捗監視の間隔", "500ms"],
+          ["Entra", "Word の表の最大行数 (WordTableMaxRows)", "50"],
+          ["Entra", "テキストの 1 セルの最大表示幅", "42 (半角換算)"],
+          ["Entra", "直近作成ユーザー・アプリの件数", "10"],
+          ["Entra", "エラー文の最大文字数", "100"],
+          ["タスク", "時刻の刻み", "30 分"],
+          ["タスク", "空き時間行の最小分数 (MinimumGapMinutes)", "1"]
+        ]}}
+      ]}
+    ]},
+    {"title": "ビルド・配置・運用", "sections": [
+      {"title": "配置", "blocks": [
+        {"ul": [
+          "ビルドは不要。PC 診断は PcDiagnosticTool.ps1 の 1 ファイルを配れば動く (追加インストール不要)。",
+          "Entra は本番収集の前に Microsoft Graph のサブモジュールを導入する (Install-Module -Name <名前> -Scope CurrentUser、または自動導入にチェック)。",
+          "インターネットから取得したファイルがブロックされる場合はプロパティで許可する。",
+          "PC 診断はタスクスケジューラから -RunPcDiagnosis -ReportPath で定期実行できる。"
+        ]}
+      ]},
+      {"title": "運用", "blocks": [
+        {"ul": [
+          "出力物 (レポート・CSV) は出力先に溜まる。不要になったものは利用者が削除する。",
+          "Entra の初回接続ではテナントの設定により管理者の同意が必要な場合がある。"
+        ]}
+      ]}
+    ]},
+    {"title": "テスト", "sections": [
+      {"title": "テストの状況", "blocks": [
+        {"table": {"head": ["ツール", "テスト", "件数・内容"], "widths": ["30mm", "40mm", ""], "rows": [
+          ["タスクメモ", "SelfTest (組み込み)", "1 回の実行で 6 項目を検証 (7.5 節)"],
+          ["PC 診断", "自動テストなし", "0 件。ユーザーの記録では 2026-08-30 に実機の GUI 実行済み。バッテリー搭載機の経路は単体確認のみ (ノート PC 実機での確認が推奨とされている)"],
+          ["Entra", "自動テストなし (デモモードで出力確認)", "0 件。実テナントへの接続は未検証"]
+        ]}},
+        {"h3": "本書作成時の確認 (2026-10-25)"},
+        {"table": {"head": ["確認内容", "結果"], "widths": ["80mm", ""], "rows": [
+          ["タスクメモ -SelfTest (-IncludeGaps あり・なし)", "成功 (6 項目すべて True)"],
+          ["タスクメモ GUI: 追加 4 件・入力エラー 2 種・重複・クリア確認・保存ダイアログ", "想定どおり (保存はキャンセル)"],
+          ["PC 診断 GUI: 出力先未指定・参照・診断の実行", "19 項目完了、レポート作成 (OK 12 / 注意 5 / 警告 1 / 対象外 1)"],
+          ["Entra GUI: 出力先未指定・参照・接続の案内・デモモードの実行", "15 セクション成功、txt と docx 作成"],
+          ["Entra コマンドライン -RunEntraReport -DemoMode", "成功"]
+        ]}}
+      ]}
+    ]},
+    {"title": "制約事項・既知の課題", "sections": [
+      {"title": "制約事項", "blocks": [
+        {"items": [
+          ["PC 診断の判定", "自動収集した情報による簡易診断で確定診断ではない。CPU 使用率は瞬間値。Windows Update は Get-HotFix で取れる品質更新だけを見る。"],
+          ["PC 診断のネットワーク", "ゲートウェイが ping に応答しない設定の場合は注意と出る。DNS の確認は example.com の名前解決に依存する。"],
+          ["Entra の本番", "実テナントで未検証。サインインログは P1 以上が必要。ロールは有効化済みのものだけ。"],
+          ["Word", "Word が無いと docx は作られない。作成者に Office のユーザー名が残る。"],
+          ["タスクメモ", "登録内容を保存・読み込みできない (閉じると消える)。日付は当日固定。時刻は 30 分刻み。"],
+          ["SelfTest の出力先", "sample-taskmemo.csv を上書きする (既定はツールのフォルダーの見本)。"]
+        ], "head": "項目"}
+      ]},
+      {"title": "既知の課題", "blocks": [
+        {"items": [
+          ["自動テスト", "PC 診断・Entra にテストコードが無い。"],
+          ["タスクメモの削除", "選択行の削除に確認が無い。"],
+          ["設定の保存", "画面の設定 (出力先・日数など) は保存されず、毎回既定値に戻る。"]
+        ], "head": "項目"}
+      ]}
+    ]},
+    {"title": "ソースファイル一覧", "appendix": true, "sections": [
+      {"title": "ファイルと役割", "blocks": [
+        {"table": {"head": ["ファイル", "行数", "役割"], "widths": ["70mm", "14mm", ""], "rows": [
+          ["pc-diagnostic-tool\\PcDiagnosticTool.ps1", "2,749", "共通基盤・診断関数 19 個・HTML レポート・実行制御・GUI"],
+          ["entra-report-tool\\EntraReportTool.ps1", "2,004", "定数・表示幅ユーティリティ・モジュール確認・Graph 接続・収集関数 (本番 15 / デモ 15)・テキスト/Word 出力・実行制御・GUI"],
+          ["task-memo-tool\\TaskMemoTool.ps1", "859", "TaskItem クラス・検証/CSV 生成・SelfTest・GUI"],
+          ["index.html", "88", "ツール集の目次"],
+          ["pc-diagnostic-tool\\manual.html", "395", "PC 診断ツールの操作説明書"],
+          ["entra-report-tool\\manual.html", "373", "Entra ID 情報収集ツールの操作説明書"],
+          ["task-memo-tool\\manual.html", "509", "タスクメモ管理ツールの操作説明書"],
+          ["pc-diagnostic-tool\\PC診断レポート_20260830_181556.html", "322", "PC 診断レポートの見本"],
+          ["entra-report-tool\\sample-entra-report.txt / .docx", "―", "Entra レポートの見本 (デモモード)"],
+          ["task-memo-tool\\sample-taskmemo.csv", "―", "タスクメモ CSV の見本"],
+          ["README.md", "28", "概要"]
+        ]}}
+      ]}
+    ]}
+  ]
+}
